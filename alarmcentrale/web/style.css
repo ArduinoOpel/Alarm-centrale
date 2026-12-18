@@ -134,8 +134,12 @@ dialog{width:min(95vw,1280px);max-width:1280px;max-height:94vh;padding:18px}
 /* Subtle illustrated lamp halos and light pools, never a bright rectangular room.
    Gradients are anchored to fixtures and clipped to their room, so no extra image
    copies, full-scene filters or animation are required on low-powered displays. */
-.room-light.lit{background-image:var(--lamp-glow);background-repeat:no-repeat;opacity:.82}
-.hero-scene[data-period=night] .room-light.lit{opacity:1}
+.room-light.lit{background-image:var(--lamp-glow);background-repeat:no-repeat;opacity:1}
+/* The strip and reflected light are only visible when the kitchen zone is active. */
+.kitchen-led-strip,.kitchen-worktop-light{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.room-light.lit .kitchen-led-strip,.room-light.lit .kitchen-worktop-light{visibility:visible}
+.kitchen-led-strip{background:#fff0c8}
+.kitchen-worktop-light{background:radial-gradient(ellipse 4.7% 4.3% at 53.9% 60.7%,rgba(255,230,174,.94),rgba(255,192,103,.64) 54%,rgba(255,170,76,.23) 100%)}
 .house-licenseplate{position:absolute;z-index:4;left:72.22%;top:82.86%;width:2.30%;height:1.45%;display:flex;align-items:center;justify-content:center;overflow:hidden;font:bold clamp(4px,.57vw,10px)/1 Arial,sans-serif;color:#15150e;white-space:nowrap;transform:rotate(5deg);pointer-events:none}
 .house-licenseplate-text{display:inline-block;flex:none;transform-origin:center}
 .hero-scene[data-period=night] .house-licenseplate{color:#141710}

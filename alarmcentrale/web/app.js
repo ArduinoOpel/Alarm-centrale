@@ -43,7 +43,7 @@ function drawFloors(){
  const scene=el('div','hero-scene');scene.dataset.period='night';scene.dataset.sky='overcast';scene.dataset.lighting='idle';scene.append(art);
  const sky=el('div','sky-windows');sky.setAttribute('aria-hidden','true');for(const [id,shape] of Object.entries(AlarmLighting.skyRegions)){const n=el('div','sky-window sky-'+id);n.style.clipPath=shape;sky.append(n)}scene.append(sky);
  const lights=el('div','hero-lights');lights.setAttribute('aria-hidden','true');
- for(const room of Object.keys(AlarmLighting.regions)){const layer=el('div','room-light');layer.dataset.room=room;layer.style.clipPath=AlarmLighting.regions[room];layer.style.setProperty("--lamp-glow",AlarmLighting.glows[room]);lights.append(layer)}
+ for(const room of Object.keys(AlarmLighting.regions)){const layer=el('div','room-light');layer.dataset.room=room;layer.style.clipPath=AlarmLighting.regions[room];layer.style.setProperty("--lamp-glow",AlarmLighting.glows[room]);if(room==='keuken'){const pool=el('div','kitchen-worktop-light');pool.style.clipPath=AlarmLighting.kitchenWorktop;const strip=el('div','kitchen-led-strip');strip.style.clipPath=AlarmLighting.kitchenStrip;layer.append(pool,strip)}lights.append(layer)}
  scene.append(lights,sky);
  const plate=el("span","house-nameplate");plate.append(el("span","house-nameplate-text",data.nameplate||""));plate.title=data.nameplate||"";scene.append(plate);
  const carplate=el("span","house-licenseplate");carplate.append(el("span","house-licenseplate-text",data.licenseplate||""));carplate.title=data.licenseplate||"";scene.append(carplate);

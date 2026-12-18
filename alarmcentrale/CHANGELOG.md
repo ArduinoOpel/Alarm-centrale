@@ -1,3 +1,9 @@
+## 1.4.5
+- Duidelijkere warme lampgloed en sterkere plaatselijke lichtval voor alle lichtzones.
+- Keukenverlichting als echte lichtstrip onder de bovenkasten, met lichtval op het aanrecht.
+- Dezelfde HA-entiteit kan meerdere ruimtes tegelijk verlichten.
+- Geen wijziging aan bestaande configuratie of woningillustraties.
+
 ## 1.4.4
 - Dag- en nachtillustraties met uitgeschakelde basisverlichting, inclusief keuken en buitenlampen.
 - Aparte instelbare lichtzones voor voordeur en garage/carport.

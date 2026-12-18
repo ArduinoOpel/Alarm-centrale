@@ -19,4 +19,8 @@ for(const glow of Object.values(lighting.glows)){
  assert.match(glow,/transparent 100%/);
  assert.doesNotMatch(glow,/NaN|undefined/);
 }
-console.log('Lighting regions, fixture glow, weather selection and ambient dimming OK');
+assert.match(lighting.kitchenStrip,/^polygon\(/);
+assert.match(lighting.kitchenWorktop,/^polygon\(/);
+assert.notEqual(lighting.kitchenStrip,lighting.kitchenWorktop);
+assert.deepEqual([...lighting.activeRooms({woonkamer:'on',keuken:'on'},true)],['woonkamer','keuken']);
+console.log('Lighting regions, under-cabinet strip, fixture glow, weather selection and ambient dimming OK');

@@ -39,4 +39,11 @@ class TestLighting(unittest.TestCase):
                 "light.keuken":{"state":"off"}}
         self.assertEqual(display(states,groups,True)["rooms"],
                          {"keuken":"off","buiten_voordeur":"on","buiten_garage":"off"})
+    def test_same_entity_lights_living_and_kitchen(self):
+        groups=configured_lights({"verlichting_woonkamer":"light.gedeeld",
+                                  "verlichting_keuken":"light.gedeeld"})
+        for value in ("on","off","unavailable"):
+            expected = value if value in ("on","off") else "unknown"
+            self.assertEqual(display({"light.gedeeld":{"state":value}},groups,True)["rooms"],
+                             {"woonkamer":expected,"keuken":expected})
 if __name__=="__main__":unittest.main()
