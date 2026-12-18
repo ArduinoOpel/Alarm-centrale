@@ -13,3 +13,5 @@ jobs:
       - run: node --check alarmcentrale/web/app.js
       - run: node --check alarmcentrale/web/floorplan.js
       - run: node tests/test_floorplan.js
+      - run: node --check alarmcentrale/web/status-view.js
+      - run: node tests/test_status_view.js

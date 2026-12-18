@@ -224,7 +224,15 @@ function renderStack(canvas,floors,rooms){
   return {id:l.floor.id,project:model.project,centerY:(dy+(l.minY+l.maxY)*.5*scale)/HH*100,rightX:(dx+l.maxX*scale)/WW*100};
  });
 }
-const api={render,renderStack,roomKind,W,H};
+function renderTopDown(canvas,floor,rooms){
+ canvas.width=W;canvas.height=H;
+ const ratio=Math.max(.3,Math.min(2,Number(floor.verhouding)||.9));
+ const scale=Math.min((W-70)/(100*ratio),(H-58)/100);
+ const dx=(W-100*ratio*scale)/2,dy=(H-100*scale)/2;
+ const project=(x,y)=>[dx+x*ratio*scale,dy+y*scale];
+ return render(canvas,floor,rooms,{project,keepCanvas:true});
+}
+const api={render,renderStack,renderTopDown,roomKind,W,H};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.AlarmFloorplan=api;
 })(typeof window!=='undefined'?window:globalThis);

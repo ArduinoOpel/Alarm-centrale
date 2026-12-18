@@ -1,3 +1,8 @@
+## 1.3.0
+- Fotorealistische woningillustratie vanuit de rechterkant met aangebouwde garage en carport; geen fictieve sensorposities in de afbeelding.
+- Live status per verdieping en aparte bovenaanzichten van de lokaal ingestelde kamers, inclusief echte sensorlocaties.
+- Statuspaneel met deurcontacten en bewegingsmelders; bestaande alarmregeling en configuratie blijven behouden.
+
 ## 1.2.0
 - Bovenbalk in stijl van Energiecentrale, met lokale actuele temperatuur, weersverwachting en klok.
 - Gestapelde woonlagen met instelbare schaal en uitlijning, zonder kamernamen in het model.

@@ -27,3 +27,8 @@ assert(l2[0].centerY>l2[1].centerY);
 assert(c2.stats.count<c1.stats.count,'Open rooms have fewer walls');
 assert(l2[0].project(0,0,0).y>l2[1].project(0,0,0).y);
 console.log('Stacked levels, shared projection and open room boundaries OK');
+const {renderTopDown}=require('../alarmcentrale/web/floorplan.js');
+const top=renderTopDown(canvas(),levels[0],rooms.filter(r=>r.verdieping==='lower'));
+const a=top.project(25,25),b=top.project(25,75),c=top.project(75,25);
+assert.equal(a.x,b.x);assert.equal(a.y,c.y);assert(b.y>a.y&&c.x>a.x);
+console.log('Top-down sensor coordinates aligned with room geometry');
