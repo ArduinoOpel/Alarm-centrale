@@ -1,3 +1,8 @@
+## 1.4.4
+- Dag- en nachtillustraties met uitgeschakelde basisverlichting, inclusief keuken en buitenlampen.
+- Aparte instelbare lichtzones voor voordeur en garage/carport.
+- Bestaande lichtkoppelingen, alarmconfiguratie en regeling blijven behouden.
+
 ## 1.4.3
 - Omgevingslicht van de woningillustratie dimt zodra een gekoppelde lichtzone aanstaat; actieve lampen krijgen een zachte warme gloed en plaatselijke lichtval, zonder de hele kamer fel op te lichten.
 - Werkt zowel bij dag als nacht en keert automatisch terug als alle lampen uit zijn.

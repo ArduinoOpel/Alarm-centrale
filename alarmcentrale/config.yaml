@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.4.3"
+version: "1.4.4"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:
@@ -48,6 +48,8 @@ options:
   verlichting_technische_ruimte: "bestaand"
   verlichting_overloop_zolder: "bestaand"
   verlichting_werkkamer_zolder: "bestaand"
+  verlichting_buiten_voordeur: "bestaand"
+  verlichting_buiten_garage: "bestaand"
   verlichting: []
   sensoren: []
   sirenes: []
@@ -93,8 +95,10 @@ schema:
   verlichting_technische_ruimte: str
   verlichting_overloop_zolder: str
   verlichting_werkkamer_zolder: str
+  verlichting_buiten_voordeur: str
+  verlichting_buiten_garage: str
   verlichting:
-    - ruimte: list(woonkamer|eethoek|keuken|entree|toilet|slaapkamer|badkamer|overloop_eerste|werkkamer_eerste|slaapkamer_marlie|technische_ruimte|overloop_zolder|werkkamer_zolder)
+    - ruimte: list(woonkamer|eethoek|keuken|entree|toilet|slaapkamer|badkamer|overloop_eerste|werkkamer_eerste|slaapkamer_marlie|technische_ruimte|overloop_zolder|werkkamer_zolder|buiten_voordeur|buiten_garage)
       entiteiten:
         - str
   sensoren:

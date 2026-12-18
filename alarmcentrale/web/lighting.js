@@ -13,7 +13,9 @@ const AlarmLighting=(()=>{
   slaapkamer_marlie:[[1002,267],[1158,263],[1158,448],[1002,440]],
   technische_ruimte:[[453,84],[678,74],[657,241],[331,235]],
   overloop_zolder:[[678,74],[834,62],[816,242],[657,241]],
-  werkkamer_zolder:[[834,62],[1230,37],[1134,215],[1140,242],[816,242]]
+  werkkamer_zolder:[[834,62],[1230,37],[1134,215],[1140,242],[816,242]],
+  buiten_voordeur:[[996,613],[1054,616],[1054,762],[996,758]],
+  buiten_garage:[[1574,472],[1615,447],[1615,541],[1574,566]]
  };
  const polygon=points=>'polygon('+points.map(([x,y])=>(x/1774*100).toFixed(3)+'% '+(y/887*100).toFixed(3)+'%').join(',')+')';
  const regions=Object.fromEntries(Object.entries(polygons).map(([k,points])=>[k,polygon(points)]));
@@ -32,7 +34,9 @@ const AlarmLighting=(()=>{
   slaapkamer_marlie:[[1024,352,49,70,21,true],[1133,354,39,65,21,true]],
   technische_ruimte:[[540,104,97,125,62,false]],
   overloop_zolder:[[748,105,60,106,52,false]],
-  werkkamer_zolder:[[1014,147,75,86,28,true]]
+  werkkamer_zolder:[[1014,147,75,86,28,true]],
+  buiten_voordeur:[[1025,647,33,57,20,true]],
+  buiten_garage:[[1592,490,28,52,19,true]]
  };
  const pct=(n,total)=>(n/total*100).toFixed(3)+'%';
  function ellipse(x,y,rx,ry,stops){

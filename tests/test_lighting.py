@@ -31,4 +31,12 @@ class TestLighting(unittest.TestCase):
         self.assertEqual(groups["entree"],set())
         groups=configured_lights({**old,"verlichting_woonkamer":"switch.nieuw"})
         self.assertEqual(groups["woonkamer"],{"switch.nieuw"})
+    def test_outdoor_lights_independent(self):
+        groups=configured_lights({"verlichting_buiten_voordeur":"light.voordeur",
+                                  "verlichting_buiten_garage":"switch.garage",
+                                  "verlichting_keuken":"light.keuken"})
+        states={"light.voordeur":{"state":"on"},"switch.garage":{"state":"off"},
+                "light.keuken":{"state":"off"}}
+        self.assertEqual(display(states,groups,True)["rooms"],
+                         {"keuken":"off","buiten_voordeur":"on","buiten_garage":"off"})
 if __name__=="__main__":unittest.main()

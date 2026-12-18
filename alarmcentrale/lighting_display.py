@@ -3,7 +3,8 @@ import re
 
 ROOMS = ("woonkamer", "eethoek", "keuken", "entree", "toilet", "slaapkamer",
          "badkamer", "overloop_eerste", "werkkamer_eerste", "slaapkamer_marlie",
-         "technische_ruimte", "overloop_zolder", "werkkamer_zolder")
+         "technische_ruimte", "overloop_zolder", "werkkamer_zolder",
+         "buiten_voordeur", "buiten_garage")
 ENTITY = re.compile(r"^(?:light|switch|input_boolean|binary_sensor|group)\.[a-z0-9_]+$")
 
 def configured_lights(config):
