@@ -11,6 +11,12 @@ ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 
 class Alarm:
     def __init__(self, cfg, saved=None, clock=time.time):
+        # Optional coordinates only affect the floorplan, not monitoring.
+        # Supervisor may omit empty optional fields; default them to the edge.
+        for group in ("kamers", "sensoren"):
+            for item in cfg[group]:
+                for field in ("positie_x", "positie_y"):
+                    item.setdefault(field, 0)
         self.cfg, self.clock = cfg, clock
         self.mode = "uit"
         self.target = ""

@@ -1,3 +1,6 @@
+## 1.0.2
+- Positievelden optioneel in de Supervisor-configuratie, met 0 als standaardwaarde indien niet ingevuld.
+
 ## 1.0.1
 - YAML-compatibele positievelden voor kamers en sensoren: positie_x en positie_y.
 

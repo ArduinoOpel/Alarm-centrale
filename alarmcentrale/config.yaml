@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.0.1"
+version: "1.0.2"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:
@@ -50,16 +50,16 @@ schema:
   kamers:
     - naam: str
       verdieping: str
-      positie_x: float(0,100)
-      positie_y: float(0,100)
+      positie_x: "float(0,100)?"
+      positie_y: "float(0,100)?"
       breedte: float(1,100)
       hoogte: float(1,100)
   sensoren:
     - naam: str
       entity: str
       verdieping: str
-      positie_x: float(0,100)
-      positie_y: float(0,100)
+      positie_x: "float(0,100)?"
+      positie_y: "float(0,100)?"
       type: list(contact|beweging|sabotage|overig)
       alarmstatus: list(on|off)
       thuis: bool

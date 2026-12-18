@@ -21,6 +21,14 @@ class TestAlarm(unittest.TestCase):
         self.assertEqual(self.a.mode,"vertrek")
         self.now+=10;self.a.tick()
         self.assertEqual(self.a.mode,mode)
+    def test_missing_position_defaults(self):
+        self.cfg["kamers"]=[dict(naam="Testkamer",verdieping="bg",positie_x=30,breedte=40,hoogte=50)]
+        self.cfg["sensoren"][0].pop("positie_y")
+        a=Alarm(self.cfg)
+        self.assertEqual(a.errors,[])
+        self.assertEqual(a.cfg["kamers"][0]["positie_y"],0)
+        self.assertEqual(a.cfg["kamers"][0]["positie_x"],30)
+        self.assertEqual(a.cfg["sensoren"][0]["positie_y"],0)
     def test_room_position(self):
         self.cfg["kamers"]=[dict(naam="Testkamer",verdieping="bg",positie_x=10,positie_y=20,breedte=40,hoogte=50)]
         self.assertEqual(Alarm(self.cfg).errors,[])
