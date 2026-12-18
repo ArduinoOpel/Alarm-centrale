@@ -1,3 +1,8 @@
+## 1.1.0
+- Nieuwe 3D-woningweergave op basis van de lokale configuratie: vloertexturen, cutaway-wanden, illustratieve meubels, gerenderde technische achtergrond en klok.
+- Statische Canvas-modellen; sensoren en bediening blijven live zonder het model telkens opnieuw te tekenen.
+- Compacte landschapsweergave met navigatie onderaan.
+
 ## 1.0.2
 - Positievelden optioneel in de Supervisor-configuratie, met 0 als standaardwaarde indien niet ingevuld.
 

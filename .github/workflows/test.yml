@@ -11,3 +11,5 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m py_compile alarmcentrale/alarm.py alarmcentrale/server.py
       - run: node --check alarmcentrale/web/app.js
+      - run: node --check alarmcentrale/web/floorplan.js
+      - run: node tests/test_floorplan.js

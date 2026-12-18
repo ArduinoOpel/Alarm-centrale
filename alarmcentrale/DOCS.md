@@ -33,3 +33,6 @@ Standaard zijn alle sensor- en uitgangslijsten leeg. Er is geen directe hardware
 Test iedere sensor, alle geselecteerde modi, wachttijden, sabotage, offline-detectie, uitgangen en notificaties. Controleer herstel na herstart en uitval. Bij HA-verbindingsverlies kunnen geen gebeurtenissen of uitgangscommando's worden gegarandeerd. Tijdens uitschakeling van HA/add-on of stroomuitval werkt de regeling niet. Gebruik waar nodig een onafhankelijk werkend alarmsysteem met noodstroom. Alleen dedicated alarmuitgangen koppelen; de app stuurt deze zelf aan.
 
 Historie en alarmstatus worden opgeslagen in de lokale add-ondata. Back-ups bevatten mogelijk gevoelige configuratie, historie en PINs. Beperk toegang tot beheerders. 
+
+## Woningweergave
+De 3D-weergave maakt meubels, ramen en deursparingen illustratief op basis van de kamernamen en rechthoeken. Het zijn geen bouwkundige details of werkelijk gemeten sensorlocaties; de positie van elke sensor komt uitsluitend uit de lokale configuratie. De modellen worden alleen bij gewijzigde indeling opnieuw opgebouwd.
