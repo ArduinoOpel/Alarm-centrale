@@ -97,6 +97,24 @@ function refreshSensors(){
  const byId=new Map(actualSensors().map(s=>[s.entity,s]));
  document.querySelectorAll('.sensor').forEach(n=>{const s=byId.get(n.dataset.entity);if(!s)return;n.className='sensor sensor-'+s.type+' '+(data.mode==='alarm'&&s.monitored&&s.state==='detectie'?'bad':colors[s.state]||'offline');n.title=s.naam+' · '+(labels[s.state]||'Onbekend');n.setAttribute('aria-label',n.title)});
 }
+let diagnosticKey='';
+function updateWarnings(){
+ const issues=AlarmStatusView.diagnostics(data,live);
+ const key=JSON.stringify(issues);
+ if(key===diagnosticKey)return;
+ diagnosticKey=key;
+ const warning=$('warning'),text=$('warning-text');
+ warning.hidden=!issues.length;
+ const labels=[...new Set(issues.map(i=>i.message))];
+ text.textContent=issues.length?(issues.length+' melding'+(issues.length===1?'':'en')+' · '+labels.join(' · ')):'';
+ $('diagnostics-list').replaceChildren(...(issues.length?issues.map(i=>{
+  const card=el('article','diagnostic-card');
+  card.append(el('div','diagnostic-type',i.title),el('h3','',i.message),el('p','diagnostic-location',i.location));
+  if(Object.prototype.hasOwnProperty.call(i,'entity'))card.append(el('p','diagnostic-entity','Entiteit: '+(i.entity||'(leeg)')));
+  card.append(el('p','diagnostic-detail',i.detail),el('p','diagnostic-solution','Oplossing: '+i.solution));
+  return card;
+ }):[el('p','diagnostics-empty','Geen actuele meldingen.')] ));
+}
 function render(){
  if(!live||!data)return;
  const d=data, state=modeNames[d.mode]||'Onbekend';
@@ -104,8 +122,7 @@ function render(){
  $('connection').textContent=d.connected?'Home Assistant verbonden':'Home Assistant niet bereikbaar';
  $('state').textContent=state+(d.remaining?' · '+d.remaining+' s':'');
  $('state').className='state '+(d.mode==='alarm'?'bad':!d.connected||['vertrek','binnenkomst'].includes(d.mode)?'warn':d.mode==='uit'?'offline':'normal');
- const warnings=[!d.active?'Regeling niet geactiveerd. Stel eerst de add-on in.':'',!d.users?'Geen pincodes ingesteld.':'',!d.connected?'Geen actuele sensorinformatie.':'',...d.errors,d.fault,d.reason&&d.mode==='alarm'?'Alarmreden: '+d.reason:''].filter(Boolean);
- $('warning').textContent=warnings.join(' · ');$('warning').hidden=!warnings.length;
+ updateWarnings();
  $('control-state').textContent=$('state').textContent;
  document.querySelectorAll('#command button').forEach(b=>b.disabled=busy||!d.users||(b.value!=='uit'&&(!d.connected||!d.active||d.mode!=='uit'||!!d.errors.length)));
  const newKey=JSON.stringify([d.floors,d.rooms,d.sensors.map(({state,monitored,...s})=>s)]);
@@ -116,9 +133,11 @@ function render(){
  if(!$('zones').hidden)$('zone-list').replaceChildren(...(d.sensors.length?d.sensors.map(s=>{const e=el('div','zone'),left=el('div','');left.append(el('strong','',s.naam),el('p','',s.entity+' · '+(s.monitored?'Bewaakt':'Niet bewaakt')));e.append(left,el('strong',colors[s.state],labels[s.state]));return e}):[el('p','','Nog geen sensoren ingesteld.')]));
  if(!$('history').hidden)$('history-list').replaceChildren(...(d.history.length?d.history.map(h=>{const e=el('div','history');e.append(el('span','',h.message),el('time','',new Date(h.time*1000).toLocaleString('nl-NL')));return e}):[el('p','','Nog geen gebeurtenissen.')]));
 }
-async function poll(){try{const r=await fetch('api/status',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();live=true;render()}catch(e){live=false;$('connection').textContent='Alarmcentrale niet bereikbaar';renderWeather(null);$('state').textContent='Status onbekend';$('control-state').textContent='Status onbekend';$('state').className='state warn';$('warning').hidden=false;$('warning').textContent='De status is niet actueel.';document.querySelectorAll('#command button').forEach(b=>b.disabled=true);document.querySelectorAll('.sensor').forEach(n=>{n.classList.remove('normal','warn','bad');n.classList.add('offline')});$('summary').replaceChildren(el('div','','Geen actuele gegevens'));summaryKey='';refreshHero();updateDetail();}finally{setTimeout(poll,1500)}}
+async function poll(){try{const r=await fetch('api/status',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();live=true;render()}catch(e){live=false;$('connection').textContent='Alarmcentrale niet bereikbaar';renderWeather(null);$('state').textContent='Status onbekend';$('control-state').textContent='Status onbekend';$('state').className='state warn';updateWarnings();document.querySelectorAll('#command button').forEach(b=>b.disabled=true);document.querySelectorAll('.sensor').forEach(n=>{n.classList.remove('normal','warn','bad');n.classList.add('offline')});$('summary').replaceChildren(el('div','','Geen actuele gegevens'));summaryKey='';refreshHero();updateDetail();}finally{setTimeout(poll,1500)}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.page);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));if(data)render();});
 $('close').onclick=()=>$('detail').close();
+$('warning').onclick=()=>{updateWarnings();if(!$('diagnostics').open)$('diagnostics').showModal()};
+$('diagnostics-close').onclick=()=>$('diagnostics').close();
 $('command').onsubmit=async e=>{e.preventDefault();if(!data||!live||busy||!e.submitter)return;const pin=$('pin').value;$('pin').value='';busy=true;render();try{const r=await fetch('api/command',{method:'POST',headers:{'Content-Type':'application/json','X-Alarm-Token':data.csrf},body:JSON.stringify({mode:e.submitter.value,pin})});const d=await r.json();$('feedback').textContent=d.error||'Opdracht ontvangen; wacht op de actuele status.'}catch(e){$('feedback').textContent='Opdracht niet bevestigd.'}finally{busy=false;render()}};
 function renderWeather(weather){
  const w=weather||{};

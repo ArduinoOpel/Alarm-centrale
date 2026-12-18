@@ -1,3 +1,8 @@
+## 1.4.6
+- Aanklikbare waarschuwingsbalk met gedetailleerd storingsvenster: sensornaam, entiteit, regelnummer, oorzaak en oplossing.
+- Verdiepingen selecteren bij sensoren: Begane grond, Eerste verdieping en Zolder. Bestaande en aangepaste verdieping-ID’s blijven ondersteund.
+- Alarmbeveiliging en blokkering bij ongeldige configuratie blijven behouden.
+
 ## 1.4.5
 - Duidelijkere warme lampgloed en sterkere plaatselijke lichtval voor alle lichtzones.
 - Keukenverlichting als echte lichtstrip onder de bovenkasten, met lichtval op het aanrecht.

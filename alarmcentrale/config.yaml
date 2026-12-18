@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.4.5"
+version: "1.4.6"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:
@@ -104,7 +104,8 @@ schema:
   sensoren:
     - naam: str
       entity: str
-      verdieping: str
+      verdieping_keuze: "list(Begane grond|Eerste verdieping|Zolder)?"
+      verdieping: "str?"
       positie_x: "float(0,100)?"
       positie_y: "float(0,100)?"
       type: list(contact|beweging|sabotage|overig)

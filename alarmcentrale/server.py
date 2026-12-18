@@ -183,9 +183,9 @@ async def ingress(request,handler):
     return response
 async def status(request):
     return web.json_response({
-        "version":"1.4.5","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
+        "version":"1.4.6","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
         "remaining":max(0,int(alarm.deadline-time.time()+0.99)), "connected":alarm.connected,
-        "active":config["actief"],"errors":alarm.errors,"fault":fault,"users":len(alarm.users),
+        "active":config["actief"],"errors":alarm.errors,"error_details":alarm.error_details,"fault":fault,"users":len(alarm.users),
         "floors":config["verdiepingen"],"rooms":config["kamers"],
         "nameplate":str(config.get("naambord") or "")[:48],
         "licenseplate":str(config.get("kenteken") or "")[:12],

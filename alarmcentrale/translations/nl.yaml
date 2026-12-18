@@ -47,3 +47,17 @@ configuration:
   verlichting:
     name: "Oude verlichtingsconfiguratie"
     description: "Alleen voor bestaande koppelingen. Gebruik de velden per ruimte hierboven."
+  sensoren:
+    name: "Sensoren"
+    description: "Voeg sensoren toe en selecteer de verdieping. De keuze heeft voorrang op de oude verdieping-ID."
+    fields:
+      naam:
+        name: "Sensornaam"
+      entity:
+        name: "HA-entiteit"
+      verdieping_keuze:
+        name: "Verdieping kiezen"
+        description: "Kies Begane grond, Eerste verdieping of Zolder. Deze keuze overschrijft de oude verdieping-ID."
+      verdieping:
+        name: "Verdieping-ID (oude of aangepaste indeling)"
+        description: "Alleen nodig voor bestaande sensoren of een eigen verdieping-ID als geen keuze is ingevuld."

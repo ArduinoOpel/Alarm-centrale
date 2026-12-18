@@ -8,6 +8,7 @@ import os
 MODES = {"thuis", "nacht", "afwezig"}
 ARMED = MODES | {"vertrek", "binnenkomst", "alarm"}
 ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
+FLOOR_CHOICES = {"Begane grond": "bg", "Eerste verdieping": "v1", "Zolder": "v2"}
 
 class Alarm:
     def __init__(self, cfg, saved=None, clock=time.time):
@@ -17,6 +18,11 @@ class Alarm:
             for item in cfg[group]:
                 for field in ("positie_x", "positie_y"):
                     item.setdefault(field, 0)
+                if group == "sensoren":
+                    # The optional selector overrides the legacy text ID, without
+                    # invalidating an existing installation when Supervisor upgrades.
+                    choice = item.get("verdieping_keuze")
+                    item["verdieping"] = FLOOR_CHOICES.get(choice, item.get("verdieping") or "")
         self.cfg, self.clock = cfg, clock
         self.mode = "uit"
         self.target = ""
@@ -30,40 +36,83 @@ class Alarm:
         self.lock_until = 0
         self.users = []
         self.errors = []
+        self.error_details = []
         names = set()
-        for u in cfg["gebruikers"]:
+        for index,u in enumerate(cfg["gebruikers"],1):
             pin = str(u["pin"])
-            if not (pin.isascii() and pin.isdigit() and 6 <= len(pin) <= 12) or pin in names:
-                self.errors.append("Gebruik unieke pincodes van 6–12 cijfers.")
+            valid = pin.isascii() and pin.isdigit() and 6 <= len(pin) <= 12
+            if not valid or pin in names:
+                self.config_error("Gebruik unieke pincodes van 6–12 cijfers.", "Gebruiker", f"gebruikers #{index}",
+                                  "De pincode is dubbel." if valid else "De pincode voldoet niet aan de lengte of bevat andere tekens dan cijfers.",
+                                  "Stel voor deze gebruiker een unieke pincode van 6 tot 12 cijfers in.")
                 continue
             names.add(pin)
             salt = os.urandom(16)
             self.users.append((u["naam"], salt, self.digest(pin, salt)))
         ids = [f["id"] for f in cfg["verdiepingen"]]
-        if len(set(ids)) != len(ids): self.errors.append("Dubbele verdieping-ID.")
-        for r in cfg["kamers"]:
-            if r["verdieping"] not in ids or r["positie_x"]+r["breedte"]>100 or r["positie_y"]+r["hoogte"]>100:
-                self.errors.append("Ongeldige kamerindeling.")
-        seen = set()
-        for s in cfg["sensoren"]:
-            if not ENTITY.fullmatch(s["entity"]) or s["entity"] in seen or s["verdieping"] not in ids:
-                self.errors.append("Ongeldige of dubbele sensor.")
-            seen.add(s["entity"])
+        seen_floors = {}
+        for index, floor in enumerate(cfg["verdiepingen"],1):
+            fid = floor["id"]
+            if fid in seen_floors:
+                self.config_error("Dubbele verdieping-ID.", "Verdieping", f"verdiepingen #{index} · {floor['naam']}",
+                                  f"ID '{fid}' is ook ingesteld bij verdieping #{seen_floors[fid]}.",
+                                  "Geef elke verdieping een unieke ID en controleer de verwijzingen in kamers en sensoren.")
+            else: seen_floors[fid] = index
+        for index,r in enumerate(cfg["kamers"],1):
+            problems = []
+            if r["verdieping"] not in ids:
+                problems.append(f"Verdieping-ID '{r['verdieping']}' bestaat niet. Geldig: {', '.join(ids) or 'geen'}.")
+            if r["positie_x"]+r["breedte"]>100:
+                problems.append(f"Positie X ({r['positie_x']}) + breedte ({r['breedte']}) is groter dan 100.")
+            if r["positie_y"]+r["hoogte"]>100:
+                problems.append(f"Positie Y ({r['positie_y']}) + hoogte ({r['hoogte']}) is groter dan 100.")
+            if problems:
+                self.config_error("Ongeldige kamerindeling.", "Kamer", f"kamers #{index} · {r['naam']}", " ".join(problems),
+                                  "Controleer de verdieping-ID en zorg dat beide posities plus afmetingen maximaal 100 zijn.")
+        seen = {}
+        for index,s in enumerate(cfg["sensoren"],1):
+            entity = s["entity"]
+            problems, fixes = [], []
+            if not ENTITY.fullmatch(entity):
+                problems.append("De entiteits-ID is ongeldig of leeg.")
+                fixes.append("Vul de volledige HA-entiteits-ID in, bijvoorbeeld binary_sensor.voordeur.")
+            if entity in seen:
+                first_index, first_name = seen[entity]
+                problems.append(f"Deze entiteit staat ook bij sensor #{first_index} ({first_name}).")
+                fixes.append("Verwijder de dubbele sensorregel of kies voor deze regel de bedoelde andere entiteit.")
+            if s["verdieping"] not in ids:
+                problems.append(f"Verdieping-ID '{s['verdieping']}' bestaat niet. Geldig: {', '.join(ids) or 'geen'}.")
+                fixes.append("Kies een verdieping-ID die in de configuratie onder verdiepingen staat.")
+            if problems:
+                self.config_error("Ongeldige of dubbele sensor.", "Sensor", f"sensoren #{index} · {s['naam']}",
+                                  " ".join(problems), " ".join(fixes), entity=entity)
+            if entity not in seen: seen[entity]=(index,s["naam"])
         for group, domains in (("sirenes", {"siren","switch"}), ("flitslichten", {"light","switch"})):
-            for e in cfg[group]:
+            for index,e in enumerate(cfg[group],1):
                 if not ENTITY.fullmatch(e) or e.split(".")[0] not in domains:
-                    self.errors.append("Ongeldige uitgang: "+group)
-        for e in cfg["notificaties"]:
+                    self.config_error("Ongeldige uitgang: "+group, "Uitgang", f"{group} #{index}",
+                                      "De entiteits-ID of het domein is ongeldig.",
+                                      "Gebruik een bestaande HA-entiteit met domein "+ " of ".join(sorted(domains))+".", entity=e)
+        for index,e in enumerate(cfg["notificaties"],1):
             if not ENTITY.fullmatch(e) or not e.startswith("notify."):
-                self.errors.append("Ongeldige notificatiedienst.")
-        if set(cfg["sirenes"]) & set(cfg["flitslichten"]):
-            self.errors.append("Sirene en flitslicht mogen niet dezelfde uitgang gebruiken.")
+                self.config_error("Ongeldige notificatiedienst.", "Notificatie", f"notificaties #{index}",
+                                  "De dienstnaam is ongeldig.", "Gebruik een bestaande notify-dienst.", entity=e)
+        for e in sorted(set(cfg["sirenes"]) & set(cfg["flitslichten"])):
+            self.config_error("Sirene en flitslicht mogen niet dezelfde uitgang gebruiken.", "Uitgang",
+                              "sirenes / flitslichten", "Dezelfde uitgang is in beide lijsten ingesteld.",
+                              "Gebruik aparte uitgangen voor sirene en flitslicht.", entity=e)
         if saved:
             for k in ("mode","target","deadline","siren_until","reason","events","failures","lock_until"):
                 if k in saved: setattr(self,k,saved[k])
             if self.mode not in ARMED | {"uit"}: raise ValueError("Ongeldige opgeslagen alarmstatus")
             if self.mode in ARMED and not cfg["actief"]:
-                self.errors.append("Alarm was actief voor herstart; configuratie staat nu uit.")
+                self.config_error("Alarm was actief voor herstart; configuratie staat nu uit.", "Alarmregeling", "actief",
+                                  "De opgeslagen alarmstatus is nog actief terwijl de regeling in de configuratie is uitgeschakeld.",
+                                  "Controleer de actuele alarmstatus en schakel deze zo nodig bewust uit met de pincode.")
+    def config_error(self,message,title,location,detail,solution,entity=None):
+        self.errors.append(message)
+        self.error_details.append({"title":title,"message":message,"location":location,"detail":detail,
+                                   "solution":solution,**({"entity":entity} if entity is not None else {})})
     @staticmethod
     def digest(pin,salt):
         return hashlib.scrypt(pin.encode(),salt=salt,n=16384,r=8,p=1,dklen=32)

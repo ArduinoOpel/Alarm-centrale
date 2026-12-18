@@ -53,3 +53,9 @@ De tekst wordt lokaal op het naambord in de woningillustratie weergegeven (maxim
 ## Kenteken en dag/nacht
 Vul `kenteken` in bij de add-onconfiguratie, maximaal 12 tekens. De openbare afbeeldingen hebben een blanco gele plaat; je eigen tekst blijft lokaal. Een lege waarde laat de plaat blanco.
 De dag/nachtwisseling gebruikt de Home Assistant-entiteit `sun.sun`. De sky-weergave volgt de geselecteerde weer-entiteit: helder, halfbewolkt of bewolkt (incl. regen en overige condities). De zon of maan wordt uitsluitend in het kleine dakraam getoond. Bij ontbrekende weerdata is het uitzicht neutraal bewolkt. Dit is een illustratieve weergave; geen exacte astronomische positie, maanfase of live camera-opname.
+
+## Meldingen en storingen
+Klik op de waarschuwingsbalk bovenaan het dashboard. Het venster toont per melding het betrokken onderdeel, de configuratieregel, entiteit (indien van toepassing), de oorzaak en een mogelijke oplossing. Pincodes worden niet getoond. Een ongeldige configuratie blokkeert nog steeds het inschakelen van het alarm.
+
+## Verdieping kiezen bij een sensor
+Gebruik het veld `verdieping_keuze` in een sensor: Begane grond (bg), Eerste verdieping (v1) of Zolder (v2). Indien nodig toon ongebruikte optionele configuratievelden. De keuze gaat voor op de bestaande `verdieping`-ID. Voor afwijkende verdieping-ID’s blijft het oude veld beschikbaar; laat de keuze dan leeg. De drie keuzewaarden zijn vast en vereisen een overeenkomstige verdieping in de configuratie. Sla op en herstart de add-on.

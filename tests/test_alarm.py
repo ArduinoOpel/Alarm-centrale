@@ -85,4 +85,44 @@ class TestAlarm(unittest.TestCase):
         self.assertIsNotNone(self.a.command("afwezig","918527"))
     def test_pin_not_in_snapshot(self):
         self.assertNotIn("918527",str(self.a.snapshot()))
+    def test_sensor_diagnostics_identify_row_entity_and_cause(self):
+        self.cfg["sensoren"][1]["entity"] = self.cfg["sensoren"][0]["entity"]
+        self.cfg["sensoren"][2]["verdieping"] = "onbekend"
+        a = Alarm(self.cfg)
+        self.assertEqual(len(a.errors), 2)
+        duplicate, floor = a.error_details
+        self.assertIn("sensoren #2", duplicate["location"])
+        self.assertEqual(duplicate["entity"], "binary_sensor.deur")
+        self.assertIn("sensor #1 (Deur)", duplicate["detail"])
+        self.assertIn("sensoren #3", floor["location"])
+        self.assertIn("onbekend", floor["detail"])
+        self.assertIn("bg", floor["detail"])
+        a.connected = True
+        self.assertEqual(a.arm_problem("afwezig"),"Ongeldige configuratie.")
+    def test_invalid_sensor_reports_why(self):
+        self.cfg["sensoren"][0]["entity"]="Deurcontact"
+        a=Alarm(self.cfg)
+        self.assertIn("ongeldig",a.error_details[0]["detail"])
+        self.assertIn("binary_sensor.",a.error_details[0]["solution"])
+    def test_floor_dropdown_overrides_legacy_id(self):
+        self.cfg["verdiepingen"].append(dict(id="v1",naam="Eerste verdieping"))
+        self.cfg["sensoren"][0]["verdieping"]="fout"
+        self.cfg["sensoren"][0]["verdieping_keuze"]="Eerste verdieping"
+        self.cfg["sensoren"][1].pop("verdieping")
+        self.cfg["sensoren"][1]["verdieping_keuze"]="Begane grond"
+        a=Alarm(self.cfg)
+        self.assertEqual(a.errors,[])
+        self.assertEqual(a.cfg["sensoren"][0]["verdieping"],"v1")
+        self.assertEqual(a.cfg["sensoren"][1]["verdieping"],"bg")
+    def test_custom_legacy_floor_still_works(self):
+        self.cfg["verdiepingen"].append(dict(id="kelder",naam="Kelder"))
+        self.cfg["sensoren"][0]["verdieping"]="kelder"
+        a=Alarm(self.cfg)
+        self.assertEqual(a.errors,[])
+        self.assertEqual(a.cfg["sensoren"][0]["verdieping"],"kelder")
+    def test_diagnostics_do_not_expose_pin(self):
+        self.cfg["gebruikers"].append(dict(naam="Test2",pin="918527"))
+        a=Alarm(self.cfg)
+        self.assertIn("dubbel",a.error_details[0]["detail"])
+        self.assertNotIn("918527",str(a.error_details))
 if __name__=="__main__":unittest.main()

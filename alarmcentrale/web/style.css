@@ -143,3 +143,21 @@ dialog{width:min(95vw,1280px);max-width:1280px;max-height:94vh;padding:18px}
 .house-licenseplate{position:absolute;z-index:4;left:72.22%;top:82.86%;width:2.30%;height:1.45%;display:flex;align-items:center;justify-content:center;overflow:hidden;font:bold clamp(4px,.57vw,10px)/1 Arial,sans-serif;color:#15150e;white-space:nowrap;transform:rotate(5deg);pointer-events:none}
 .house-licenseplate-text{display:inline-block;flex:none;transform-origin:center}
 .hero-scene[data-period=night] .house-licenseplate{color:#141710}
+
+/* Clickable warning summary and live diagnostic detail; only updated on changes. */
+#warning{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;text-align:left;box-shadow:none}
+#warning-text{min-width:0;overflow-wrap:anywhere}
+.warning-link{white-space:nowrap;flex:none;font-weight:bold;color:#ffe8ba}
+#diagnostics{width:min(94vw,800px);max-height:88vh;overflow:auto}
+.diagnostics-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.diagnostics-header h2{font-size:clamp(18px,2vw,24px)}
+#diagnostics-close{padding:5px 16px}
+#diagnostics-list{display:grid;gap:10px}
+.diagnostic-card{border:1px solid #8e7655;border-left:4px solid var(--warn);background:linear-gradient(180deg,#1d3644,#0a1d2b);border-radius:8px;padding:12px 14px;overflow-wrap:anywhere}
+.diagnostic-type{color:var(--warn);font-size:12px;font-weight:bold}
+.diagnostic-card h3{margin:4px 0 8px;font-size:16px}
+.diagnostic-location,.diagnostic-entity{font-size:13px;color:#b9daea}
+.diagnostic-detail,.diagnostic-solution{font-size:14px;line-height:1.45;margin-top:8px}
+.diagnostic-solution{padding:8px 10px;background:#071b28;border-radius:5px}
+.diagnostics-empty{color:var(--ok)}
+@media(max-width:600px){#warning{align-items:flex-start;flex-direction:column;gap:4px}.warning-link{font-size:12px}}
