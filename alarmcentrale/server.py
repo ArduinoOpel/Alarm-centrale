@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from aiohttp import web, ClientSession, ClientTimeout, WSMsgType
 from alarm import Alarm, ARMED
+from lighting_display import configured_lights, display as lighting_display
 from weather_display import pick as pick_weather, display as weather_display
 logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
 DATA=Path(os.environ.get("ALARM_DATA","/data"))
@@ -27,9 +28,15 @@ disconnected_at=time.time()
 output_attempt={}
 notification_sent=None
 weather_states={}
+lighting_states={}
+lighting_groups=configured_lights(config)
+lighting_entities={e for group in lighting_groups.values() for e in group}|{"sun.sun"}
 forecast_cache={}
 weather_timezone="Europe/Amsterdam"
 def keep_display_state(entity,value):
+    if entity in lighting_entities:
+        if value: lighting_states[entity]=value
+        else: lighting_states.pop(entity,None)
     if entity.startswith("weather.") or entity==config.get("buitentemperatuur_entiteit"):
         if value: weather_states[entity]=value
         else: weather_states.pop(entity,None)
@@ -66,6 +73,7 @@ async def ha_stream(session):
                         if not m.get("success"): raise ConnectionError("Status niet beschikbaar")
                         alarm.states={s["entity_id"]:s["state"] for s in m["result"]}
                         weather_states.clear()
+                        lighting_states.clear()
                         for state in m["result"]: keep_display_state(state["entity_id"],state)
                         break
                     if m.get("type")=="event": queued.append(m)
@@ -175,10 +183,13 @@ async def ingress(request,handler):
     return response
 async def status(request):
     return web.json_response({
-        "version":"1.3.0","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
+        "version":"1.4.0","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
         "remaining":max(0,int(alarm.deadline-time.time()+0.99)), "connected":alarm.connected,
         "active":config["actief"],"errors":alarm.errors,"fault":fault,"users":len(alarm.users),
         "floors":config["verdiepingen"],"rooms":config["kamers"],
+        "nameplate":str(config.get("naambord") or "")[:48],
+        "licenseplate":str(config.get("kenteken") or "")[:12],
+        "lighting":lighting_display(lighting_states,lighting_groups,alarm.connected),
         "weather":weather_display(weather_states if alarm.connected else {},config,forecast_cache if time.monotonic()-forecast_cache.get("fetched",0)<21600 else {},weather_timezone),
         "sensors":[{**s,"state":alarm.status(s),"monitored":s in alarm.monitored() and alarm.mode in ARMED} for s in config["sensoren"]],
         "history":alarm.events[-100:][::-1],"csrf":csrf

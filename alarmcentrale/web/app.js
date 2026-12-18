@@ -39,7 +39,14 @@ function openFloor(f){
 function drawFloors(){
  const floors=[...data.floors].reverse();
  const stage=el('div','house-stage');
- const art=el('img','hero-house');art.src='web/house-hero.webp';art.alt='Illustratieve 3D-woning; open een verdieping voor de werkelijke plattegrond.';art.draggable=false;
+ const art=el('img','hero-house');art.src='web/house-night.webp';art.alt='Illustratieve 3D-woning; open een verdieping voor de werkelijke plattegrond.';art.draggable=false;
+ const scene=el('div','hero-scene');scene.dataset.period='night';scene.dataset.sky='overcast';scene.append(art);
+ const sky=el('div','sky-windows');sky.setAttribute('aria-hidden','true');for(const [id,shape] of Object.entries(AlarmLighting.skyRegions)){const n=el('div','sky-window sky-'+id);n.style.clipPath=shape;sky.append(n)}scene.append(sky);
+ const lights=el('div','hero-lights');lights.setAttribute('aria-hidden','true');
+ for(const room of Object.keys(AlarmLighting.regions)){const layer=el('div','room-light');layer.dataset.room=room;layer.style.clipPath=AlarmLighting.regions[room];lights.append(layer)}
+ scene.append(lights,sky);
+ const plate=el("span","house-nameplate");plate.append(el("span","house-nameplate-text",data.nameplate||""));plate.title=data.nameplate||"";scene.append(plate);
+ const carplate=el("span","house-licenseplate");carplate.append(el("span","house-licenseplate-text",data.licenseplate||""));carplate.title=data.licenseplate||"";scene.append(carplate);
  const side=el('div','hero-floor-links');
  for(const [i,f] of floors.entries()){
   const control=el('button','hero-floor-link');control.type='button';control.dataset.floor=f.id;control.style.setProperty('--floor-y',(floors.length===1?50:20+i*55/(floors.length-1))+'%');
@@ -49,12 +56,27 @@ function drawFloors(){
  const panel=el('aside','hero-alarm-panel');
  const row=(id,icon,label)=>{const r=el('div','hero-status-row');r.append(el('span','hero-status-symbol',icon));const body=el('div','hero-status-body');body.append(el('span','hero-status-label',label),el('strong','hero-status-value','—'));body.id=id;r.append(body);return r};
  panel.append(row('hero-mode','◈','Alarmstatus'),row('hero-contacts','▯','Deurcontacten'),row('hero-motion','◉','Bewegingsmelders'));
- stage.append(art,side,panel,el('span','illustration-note','Woningillustratie · open een verdieping voor de sensorlocaties'));
- $('floors').replaceChildren(stage);
+ stage.append(scene,side,panel,el('span','illustration-note','Woningillustratie · open een verdieping voor de sensorlocaties'));
+ $('floors').replaceChildren(stage);fitNameplate();
 }
+function fitNameplate(){
+ for(const p of document.querySelectorAll('.house-nameplate,.house-licenseplate')){const t=p.firstElementChild;if(!t)continue;
+ t.style.transform='none';const ratio=Math.min(1,p.clientWidth/Math.max(1,t.scrollWidth));t.style.transform='scaleX('+ratio+')';}
+}
+window.addEventListener('resize',fitNameplate);
 function refreshHero(){
  if(!data)return;
  const sensors=actualSensors(), d=data;
+ const stage=document.querySelector('.house-stage');
+ if(stage){const scene=stage.querySelector('.hero-scene'), art=scene.querySelector('img');
+ for(const [cls,value] of [['.house-nameplate',d.nameplate],['.house-licenseplate',d.licenseplate]]){const p=scene.querySelector(cls);if(p&&p.title!==(value||'')){p.title=value||'';p.firstElementChild.textContent=p.title;fitNameplate()}}
+ const period=live?d.lighting?.period:null;
+ if(period==='day'||period==='night'){const src='web/house-'+period+'.webp';if(art.getAttribute('src')!==src)art.src=src;scene.dataset.period=period}
+ scene.dataset.sky=AlarmLighting.skyStyle(live&&d.connected?d.weather?.condition:null);
+ scene.querySelectorAll('.room-light').forEach(n=>{const on=live&&d.connected&&d.lighting?.rooms?.[n.dataset.room]==='on';n.classList.toggle('lit',on)});
+ const note=stage.querySelector('.illustration-note');const unknown=Object.values(d.lighting?.rooms||{}).filter(x=>x==='unknown').length;
+ note.textContent='Woningillustratie · open een verdieping voor de sensorlocaties'+(!live||!d.connected?' · Verlichting onbekend':unknown?' · '+unknown+' lichtzones onbekend':'');
+ }
  document.querySelectorAll('.hero-floor-link').forEach(n=>{
   const c=AlarmStatusView.floorStatus(n.dataset.floor,sensors);n.dataset.status=live?c.status:'offline';
   n.querySelector('.floor-count').textContent=live?(c.detected?c.detected+' detectie'+(c.offline?' · '+c.offline+' offline':''):c.offline?c.offline+' offline':c.total?c.total+' sensoren':'Geen sensoren'):'Status onbekend';

@@ -9,9 +9,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
-      - run: python -m py_compile alarmcentrale/alarm.py alarmcentrale/server.py alarmcentrale/weather_display.py
+      - run: python -m py_compile alarmcentrale/alarm.py alarmcentrale/server.py alarmcentrale/weather_display.py alarmcentrale/lighting_display.py
       - run: node --check alarmcentrale/web/app.js
       - run: node --check alarmcentrale/web/floorplan.js
       - run: node tests/test_floorplan.js
       - run: node --check alarmcentrale/web/status-view.js
       - run: node tests/test_status_view.js
+      - run: node --check alarmcentrale/web/lighting.js
+      - run: node tests/test_lighting_view.js

@@ -1,3 +1,10 @@
+## 1.4.0
+- Vernieuwde fotorealistische woning met garage, open carport en voorentree.
+- Dag/nacht via sun.sun; weersconditie in de dakramen met maximaal één zon of maan.
+- Configureerbare lichtzones, alleen uitlezen van HA-entiteiten.
+- Lokaal instelbaar naambord en kenteken; openbare afbeeldingen bevatten geen persoonsgegevens.
+- Bestaande alarmregeling en configuratie blijven behouden.
+
 ## 1.3.0
 - Fotorealistische woningillustratie vanuit de rechterkant met aangebouwde garage en carport; geen fictieve sensorposities in de afbeelding.
 - Live status per verdieping en aparte bovenaanzichten van de lokaal ingestelde kamers, inclusief echte sensorlocaties.

@@ -42,3 +42,14 @@ Plaats de verdiepingen in volgorde van beneden naar boven. Optionele model_schaa
 
 ## Hoofdscherm en feitelijke sensorlocaties
 De grote 3D-woning in het hoofdscherm is een vaste generieke sfeerillustratie (geen bouwkundige weergave van jouw woning). De live status van alle sensoren wordt per verdieping en in de informatiepanelen weergegeven. Klik op een verdieping voor het werkelijke bovenaanzicht op basis van de lokale configuratie en de configureerbare sensorposities. Ook sensoren in achterliggende kamers zijn daar zichtbaar.
+
+## Verlichting in de woningillustratie
+In het add-onconfiguratietabblad staat `verlichting`. Kies per zichtbare ruimte een of meerdere bestaande HA-entiteiten (light, switch, group, input_boolean of binary_sensor met on/off-status). Een lichtzone licht op zodra ten minste één gekoppelde entiteit aan staat; lege zones blijven onverlicht, onbekende status wordt niet als aan getoond. De weergave is een lichte visuele laag, geen feitelijke lichtmeting. De add-on bedient deze verlichting niet. `sun.sun` kiest de dag- of nachtafbeelding; bij ontbrekende zonstatus blijft de laatst bekende afbeelding zichtbaar. Achterliggende ruimtes blijven beschikbaar in de werkelijke plattegronden.
+
+## Naambord voordeur
+Vul `naambord` in het tabblad Configuratie in, bijvoorbeeld "Familie Voorbeeld".
+De tekst wordt lokaal op het naambord in de woningillustratie weergegeven (maximaal 48 tekens; korte tekst blijft het meest leesbaar). Leeg laten houdt het bord blanco. De afbeelding zelf bevat geen naam, dus je hoeft geen persoonlijke naam op GitHub te publiceren.
+
+## Kenteken en dag/nacht
+Vul `kenteken` in bij de add-onconfiguratie, maximaal 12 tekens. De openbare afbeeldingen hebben een blanco gele plaat; je eigen tekst blijft lokaal. Een lege waarde laat de plaat blanco.
+De dag/nachtwisseling gebruikt de Home Assistant-entiteit `sun.sun`. De sky-weergave volgt de geselecteerde weer-entiteit: helder, halfbewolkt of bewolkt (incl. regen en overige condities). De zon of maan wordt uitsluitend in het kleine dakraam getoond. Bij ontbrekende weerdata is het uitzicht neutraal bewolkt. Dit is een illustratieve weergave; geen exacte astronomische positie, maanfase of live camera-opname.
