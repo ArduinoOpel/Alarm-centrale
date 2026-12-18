@@ -16,4 +16,19 @@ class TestLighting(unittest.TestCase):
         self.assertEqual(display({"light.a":{"state":"on"}},self.groups,False),{"period":None,"rooms":{"woonkamer":"unknown","keuken":"unknown"}})
     def test_older_config(self):
         self.assertEqual(display({},configured_lights({}),True),{"period":None,"rooms":{}})
+    def test_flat_fields(self):
+        groups=configured_lights({"verlichting_woonkamer":"light.lamp, switch.sfeer; light.lamp",
+                                  "verlichting_entree":"light.gang", "verlichting_keuken":"ongeldig"})
+        self.assertEqual(groups["woonkamer"],{"light.lamp","switch.sfeer"})
+        self.assertEqual(groups["entree"],{"light.gang"})
+        self.assertEqual(groups["keuken"],set())
+        self.assertEqual(display({"light.gang":{"state":"on"}},groups,True)["rooms"]["entree"],"on")
+    def test_preserve_override_and_clear(self):
+        old={"verlichting":[{"ruimte":"woonkamer","entiteiten":["light.oud"]},
+                            {"ruimte":"entree","entiteiten":["light.gang"]}]}
+        groups=configured_lights({**old,"verlichting_woonkamer":"bestaand","verlichting_entree":"geen"})
+        self.assertEqual(groups["woonkamer"],{"light.oud"})
+        self.assertEqual(groups["entree"],set())
+        groups=configured_lights({**old,"verlichting_woonkamer":"switch.nieuw"})
+        self.assertEqual(groups["woonkamer"],{"switch.nieuw"})
 if __name__=="__main__":unittest.main()

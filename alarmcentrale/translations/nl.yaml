@@ -1,0 +1,43 @@
+configuration:
+  verlichting_woonkamer:
+    name: "Verlichting – Woonkamer"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_eethoek:
+    name: "Verlichting – Eethoek"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_keuken:
+    name: "Verlichting – Keuken"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_entree:
+    name: "Verlichting – Gang / entree"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_toilet:
+    name: "Verlichting – Toilet"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_slaapkamer:
+    name: "Verlichting – Slaapkamer"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_badkamer:
+    name: "Verlichting – Badkamer"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_overloop_eerste:
+    name: "Verlichting – Overloop eerste verdieping"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_werkkamer_eerste:
+    name: "Verlichting – Werkkamer eerste verdieping"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_slaapkamer_marlie:
+    name: "Verlichting – Slaapkamer Marlie"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_technische_ruimte:
+    name: "Verlichting – Technische ruimte"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_overloop_zolder:
+    name: "Verlichting – Overloop zolder"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting_werkkamer_zolder:
+    name: "Verlichting – Werkkamer zolder"
+    description: "Vul één of meer entiteits-ID’s in, gescheiden door komma’s. Bestaand = oude koppeling of geen. Typ geen om de oude koppeling uit te schakelen."
+  verlichting:
+    name: "Oude verlichtingsconfiguratie"
+    description: "Alleen voor bestaande koppelingen. Gebruik de velden per ruimte hierboven."

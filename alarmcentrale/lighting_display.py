@@ -13,6 +13,13 @@ def configured_lights(config):
             continue
         groups[item["ruimte"]].update(e for e in item.get("entiteiten") or []
                                       if isinstance(e, str) and ENTITY.fullmatch(e))
+    # Flat fields are compatible with Supervisor's standard configuration form.
+    # An empty new field preserves old mappings on upgrade; "geen" clears a room.
+    for room in ROOMS:
+        value = config.get("verlichting_" + room)
+        if not isinstance(value, str) or value.strip().lower() in ("", "bestaand"):
+            continue
+        groups[room] = {e for e in re.split(r"[,;\s]+", value.strip()) if ENTITY.fullmatch(e)}
     return groups
 
 def display(states, groups, connected):

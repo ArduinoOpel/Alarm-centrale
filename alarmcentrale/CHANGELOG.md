@@ -1,3 +1,8 @@
+## 1.4.2
+- Eén rechtstreeks invulveld per ruimte voor één of meerdere lichtentiteiten in de add-onconfiguratie.
+- Bestaande lichtkoppelingen blijven bruikbaar; nieuwe velden hebben voorrang.
+- Alarmregeling en woningillustraties ongewijzigd.
+
 ## 1.4.1
 - Scherpere dag- en nachtillustraties met natuurlijke belichting, aparte smalle gang en gecorrigeerd perspectief van de voordeur.
 - Posities van lichtzones, naambord en kenteken afgestemd op de nieuwe illustraties.

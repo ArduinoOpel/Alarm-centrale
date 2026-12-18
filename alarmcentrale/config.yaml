@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.4.1"
+version: "1.4.2"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:
@@ -35,33 +35,20 @@ options:
       id: v2
       verhouding: 0.9
   kamers: []
-  verlichting:
-    - ruimte: woonkamer
-      entiteiten: []
-    - ruimte: eethoek
-      entiteiten: []
-    - ruimte: keuken
-      entiteiten: []
-    - ruimte: entree
-      entiteiten: []
-    - ruimte: toilet
-      entiteiten: []
-    - ruimte: slaapkamer
-      entiteiten: []
-    - ruimte: badkamer
-      entiteiten: []
-    - ruimte: overloop_eerste
-      entiteiten: []
-    - ruimte: werkkamer_eerste
-      entiteiten: []
-    - ruimte: slaapkamer_marlie
-      entiteiten: []
-    - ruimte: technische_ruimte
-      entiteiten: []
-    - ruimte: overloop_zolder
-      entiteiten: []
-    - ruimte: werkkamer_zolder
-      entiteiten: []
+  verlichting_woonkamer: "bestaand"
+  verlichting_eethoek: "bestaand"
+  verlichting_keuken: "bestaand"
+  verlichting_entree: "bestaand"
+  verlichting_toilet: "bestaand"
+  verlichting_slaapkamer: "bestaand"
+  verlichting_badkamer: "bestaand"
+  verlichting_overloop_eerste: "bestaand"
+  verlichting_werkkamer_eerste: "bestaand"
+  verlichting_slaapkamer_marlie: "bestaand"
+  verlichting_technische_ruimte: "bestaand"
+  verlichting_overloop_zolder: "bestaand"
+  verlichting_werkkamer_zolder: "bestaand"
+  verlichting: []
   sensoren: []
   sirenes: []
   flitslichten: []
@@ -93,6 +80,19 @@ schema:
       breedte: float(1,100)
       hoogte: float(1,100)
       open_ruimte: "str?"
+  verlichting_woonkamer: str
+  verlichting_eethoek: str
+  verlichting_keuken: str
+  verlichting_entree: str
+  verlichting_toilet: str
+  verlichting_slaapkamer: str
+  verlichting_badkamer: str
+  verlichting_overloop_eerste: str
+  verlichting_werkkamer_eerste: str
+  verlichting_slaapkamer_marlie: str
+  verlichting_technische_ruimte: str
+  verlichting_overloop_zolder: str
+  verlichting_werkkamer_zolder: str
   verlichting:
     - ruimte: list(woonkamer|eethoek|keuken|entree|toilet|slaapkamer|badkamer|overloop_eerste|werkkamer_eerste|slaapkamer_marlie|technische_ruimte|overloop_zolder|werkkamer_zolder)
       entiteiten:
