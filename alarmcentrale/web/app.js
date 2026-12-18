@@ -145,9 +145,10 @@ function renderWeather(weather){
  $('outside').textContent=fmt(w.outside);
  $('tomorrow-high').textContent=fmt(w.high);
  $('tomorrow-low').textContent=typeof w.low==='number'?'Min. '+fmt(w.low):'';
- $('weather-icon').className='weather-icon condition-'+(w.condition||'unknown');
- $('weather-icon').textContent=({sunny:'☀','clear-night':'☾',partlycloudy:'⛅',cloudy:'☁',rainy:'🌧',pouring:'🌧',snowy:'❄',fog:'☁',lightning:'ϟ','lightning-rainy':'ϟ',windy:'≋'})[w.condition]||'☁';
- $('weather-caption').textContent=w.condition?'Actueel':'Geen data';
+ const condition=w.header_condition||w.condition||'unknown';
+ $('weather-icon').className='weather-icon condition-'+condition;
+ $('weather-icon').textContent=({sunny:'☀','clear-night':'☾',partlycloudy:'⛅',cloudy:'☁',rainy:'🌧',pouring:'🌧',snowy:'❄',fog:'☁',lightning:'ϟ','lightning-rainy':'ϟ',windy:'≋'})[condition]||'☁';
+ $('weather-caption').textContent=w.header_label||(w.condition?'Actueel':'Geen data');
 }
 function clock(){ $('clock').textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:data?.weather?.timezone||'Europe/Amsterdam'}) }
 clock();setInterval(clock,1000);
