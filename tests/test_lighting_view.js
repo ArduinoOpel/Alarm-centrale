@@ -6,4 +6,16 @@ assert.equal(lighting.skyStyle('sunny'),'clear');
 assert.equal(lighting.skyStyle('clear-night'),'clear');
 assert.equal(lighting.skyStyle('partlycloudy'),'partial');
 for(const c of ['cloudy','rainy','fog','snowy','lightning',null])assert.equal(lighting.skyStyle(c),'overcast');
-console.log('Lighting regions and weather selection OK');
+assert.deepEqual([...lighting.activeRooms({woonkamer:'on',keuken:'off',entree:'unknown'},true)],['woonkamer']);
+assert.equal(lighting.activeRooms({woonkamer:'on'},false).size,0);
+assert.equal(lighting.activeRooms({woonkamer:'unknown',keuken:'off'},true).size,0);
+assert.equal(lighting.activeRooms({fictieve_ruimte:'on'},true).size,0);
+assert.equal(lighting.activeRooms(undefined,true).size,0);
+assert.equal(lighting.activeRooms({woonkamer:'on',keuken:'on'},true).size,2);
+assert.deepEqual(Object.keys(lighting.glows).sort(),Object.keys(lighting.regions).sort());
+for(const glow of Object.values(lighting.glows)){
+ assert.match(glow,/radial-gradient\(ellipse /);
+ assert.match(glow,/transparent 100%/);
+ assert.doesNotMatch(glow,/NaN|undefined/);
+}
+console.log('Lighting regions, fixture glow, weather selection and ambient dimming OK');

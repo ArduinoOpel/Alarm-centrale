@@ -40,10 +40,10 @@ function drawFloors(){
  const floors=[...data.floors].reverse();
  const stage=el('div','house-stage');
  const art=el('img','hero-house');art.src='web/house-night.webp?v=1.4.1';art.alt='Illustratieve 3D-woning; open een verdieping voor de werkelijke plattegrond.';art.draggable=false;
- const scene=el('div','hero-scene');scene.dataset.period='night';scene.dataset.sky='overcast';scene.append(art);
+ const scene=el('div','hero-scene');scene.dataset.period='night';scene.dataset.sky='overcast';scene.dataset.lighting='idle';scene.append(art);
  const sky=el('div','sky-windows');sky.setAttribute('aria-hidden','true');for(const [id,shape] of Object.entries(AlarmLighting.skyRegions)){const n=el('div','sky-window sky-'+id);n.style.clipPath=shape;sky.append(n)}scene.append(sky);
  const lights=el('div','hero-lights');lights.setAttribute('aria-hidden','true');
- for(const room of Object.keys(AlarmLighting.regions)){const layer=el('div','room-light');layer.dataset.room=room;layer.style.clipPath=AlarmLighting.regions[room];lights.append(layer)}
+ for(const room of Object.keys(AlarmLighting.regions)){const layer=el('div','room-light');layer.dataset.room=room;layer.style.clipPath=AlarmLighting.regions[room];layer.style.setProperty("--lamp-glow",AlarmLighting.glows[room]);lights.append(layer)}
  scene.append(lights,sky);
  const plate=el("span","house-nameplate");plate.append(el("span","house-nameplate-text",data.nameplate||""));plate.title=data.nameplate||"";scene.append(plate);
  const carplate=el("span","house-licenseplate");carplate.append(el("span","house-licenseplate-text",data.licenseplate||""));carplate.title=data.licenseplate||"";scene.append(carplate);
@@ -73,7 +73,10 @@ function refreshHero(){
  const period=live?d.lighting?.period:null;
  if(period==='day'||period==='night'){const src='web/house-'+period+'.webp?v=1.4.1';if(art.getAttribute('src')!==src)art.src=src;scene.dataset.period=period}
  scene.dataset.sky=AlarmLighting.skyStyle(live&&d.connected?d.weather?.condition:null);
- scene.querySelectorAll('.room-light').forEach(n=>{const on=live&&d.connected&&d.lighting?.rooms?.[n.dataset.room]==='on';n.classList.toggle('lit',on)});
+ const activeRooms=AlarmLighting.activeRooms(d.lighting?.rooms,live&&d.connected);
+ const lightingMode=activeRooms.size?'active':'idle';
+ if(scene.dataset.lighting!==lightingMode)scene.dataset.lighting=lightingMode;
+ scene.querySelectorAll('.room-light').forEach(n=>n.classList.toggle('lit',activeRooms.has(n.dataset.room)));
  const note=stage.querySelector('.illustration-note');const unknown=Object.values(d.lighting?.rooms||{}).filter(x=>x==='unknown').length;
  note.textContent='Woningillustratie · open een verdieping voor de sensorlocaties'+(!live||!d.connected?' · Verlichting onbekend':unknown?' · '+unknown+' lichtzones onbekend':'');
  }

@@ -1,3 +1,8 @@
+## 1.4.3
+- Omgevingslicht van de woningillustratie dimt zodra een gekoppelde lichtzone aanstaat; actieve lampen krijgen een zachte warme gloed en plaatselijke lichtval, zonder de hele kamer fel op te lichten.
+- Werkt zowel bij dag als nacht en keert automatisch terug als alle lampen uit zijn.
+- Geen wijziging aan werkelijke schermhelderheid, verlichting, alarmregeling of configuratie.
+
 ## 1.4.2
 - Eén rechtstreeks invulveld per ruimte voor één of meerdere lichtentiteiten in de add-onconfiguratie.
 - Bestaande lichtkoppelingen blijven bruikbaar; nieuwe velden hebben voorrang.
