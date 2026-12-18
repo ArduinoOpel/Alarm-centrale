@@ -1,0 +1,74 @@
+name: Alarmcentrale
+version: "1.0.0"
+slug: alarmcentrale
+description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:shield-home
+panel_title: Alarmcentrale
+panel_admin: true
+homeassistant_api: true
+options:
+  actief: false
+  vertrekvertraging: 30
+  binnenkomstvertraging: 30
+  sireneduur: 120
+  gebruikers: []
+  verdiepingen:
+    - naam: Begane grond
+      id: bg
+      verhouding: 0.9
+    - naam: Eerste verdieping
+      id: v1
+      verhouding: 0.9
+    - naam: Zolder
+      id: v2
+      verhouding: 0.9
+  kamers: []
+  sensoren: []
+  sirenes: []
+  flitslichten: []
+  notificaties: []
+schema:
+  actief: bool
+  vertrekvertraging: int(0,180)
+  binnenkomstvertraging: int(0,180)
+  sireneduur: int(1,600)
+  gebruikers:
+    - naam: str
+      pin: password
+  verdiepingen:
+    - naam: str
+      id: str
+      verhouding: float(0.3,2)
+  kamers:
+    - naam: str
+      verdieping: str
+      x: float(0,100)
+      y: float(0,100)
+      breedte: float(1,100)
+      hoogte: float(1,100)
+  sensoren:
+    - naam: str
+      entity: str
+      verdieping: str
+      x: float(0,100)
+      y: float(0,100)
+      type: list(contact|beweging|sabotage|overig)
+      alarmstatus: list(on|off)
+      thuis: bool
+      nacht: bool
+      afwezig: bool
+      vertraagd: bool
+  sirenes:
+    - str
+  flitslichten:
+    - str
+  notificaties:
+    - str

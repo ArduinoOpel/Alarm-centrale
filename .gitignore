@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+options.json
+alarm_state.json
+alarm_state.tmp
+*prive*

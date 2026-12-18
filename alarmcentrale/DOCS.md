@@ -1,0 +1,35 @@
+# Configuratie
+Gebruik het tabblad Configuratie van de Home Assistant-add-on. Herstart na opslaan; schakel een actief alarm eerst uit voordat je de instellingen wijzigt.
+
+- `actief`: pas inschakelen na configureren en testen.
+- `gebruikers`: lijst met naam en unieke PIN (6–12 cijfers, als tekst). PINs staan in lokale Supervisor-opties; geen PIN in openbare bestanden of screenshots. De server gebruikt scrypt voor vergelijking en blokkeert bediening 60 seconden na vijf mislukte pogingen. Gebruik een unieke PIN, geen code van je andere beveiligingssystemen.
+- `verdiepingen`: naam en unieke ID. 
+- `kamers`: naam, verdieping-ID en rechthoek x/y/breedte/hoogte in procenten (0–100).
+- `sensoren`: naam, entity (bestaande HA-entiteit met on/off-status), verdieping, x/y, type contact/beweging/sabotage/overig, alarmstatus on/off, thuis/nacht/afwezig, vertraagd. Sabotage is direct actief zodra de regeling actief is. Een onbereikbare bewaakte sensor leidt tot alarm; bij een verbindingstoring is het systeem tijdelijk blind.
+- `sirenes`: dedicated siren.* of switch.* entiteiten; automatische uitschakeling na sireneduur. 
+- `flitslichten`: dedicated light.* of switch.* entiteiten; actief tot geldige uitschakeling.
+- `notificaties`: HA-diensten zoals notify.mobile_app_telefoon. 
+- `vertrekvertraging`, `binnenkomstvertraging`, `sireneduur`: seconden.
+
+Voorbeeld van één sensor (vervang de entiteit en positie door je eigen gegevens):
+```yaml
+sensoren:
+  - naam: Deur
+    entity: binary_sensor.voorbeeld_deur
+    verdieping: bg
+    x: 40
+    y: 80
+    type: contact
+    alarmstatus: "on"
+    thuis: true
+    nacht: true
+    afwezig: true
+    vertraagd: true
+```
+
+Standaard zijn alle sensor- en uitgangslijsten leeg. Er is geen directe hardwaredriver: verbind fysieke sensoren eerst met Home Assistant (bijvoorbeeld via ESPHome of een passende integratie). De add-on ontvangt statuswijzigingen via HA WebSocket en gebruikt HA-services voor de uitgangen.
+
+## Testen
+Test iedere sensor, alle geselecteerde modi, wachttijden, sabotage, offline-detectie, uitgangen en notificaties. Controleer herstel na herstart en uitval. Bij HA-verbindingsverlies kunnen geen gebeurtenissen of uitgangscommando's worden gegarandeerd. Tijdens uitschakeling van HA/add-on of stroomuitval werkt de regeling niet. Gebruik waar nodig een onafhankelijk werkend alarmsysteem met noodstroom. Alleen dedicated alarmuitgangen koppelen; de app stuurt deze zelf aan.
+
+Historie en alarmstatus worden opgeslagen in de lokale add-ondata. Back-ups bevatten mogelijk gevoelige configuratie, historie en PINs. Beperk toegang tot beheerders. 
