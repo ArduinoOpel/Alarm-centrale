@@ -1,3 +1,8 @@
+## 1.4.1
+- Scherpere dag- en nachtillustraties met natuurlijke belichting, aparte smalle gang en gecorrigeerd perspectief van de voordeur.
+- Posities van lichtzones, naambord en kenteken afgestemd op de nieuwe illustraties.
+- Bestaande alarmregeling en lokale configuratie ongewijzigd.
+
 ## 1.4.0
 - Vernieuwde fotorealistische woning met garage, open carport en voorentree.
 - Dag/nacht via sun.sun; weersconditie in de dakramen met maximaal één zon of maan.

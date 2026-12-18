@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.4.0"
+version: "1.4.1"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:

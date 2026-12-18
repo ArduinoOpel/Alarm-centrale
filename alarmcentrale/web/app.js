@@ -39,7 +39,7 @@ function openFloor(f){
 function drawFloors(){
  const floors=[...data.floors].reverse();
  const stage=el('div','house-stage');
- const art=el('img','hero-house');art.src='web/house-night.webp';art.alt='Illustratieve 3D-woning; open een verdieping voor de werkelijke plattegrond.';art.draggable=false;
+ const art=el('img','hero-house');art.src='web/house-night.webp?v=1.4.1';art.alt='Illustratieve 3D-woning; open een verdieping voor de werkelijke plattegrond.';art.draggable=false;
  const scene=el('div','hero-scene');scene.dataset.period='night';scene.dataset.sky='overcast';scene.append(art);
  const sky=el('div','sky-windows');sky.setAttribute('aria-hidden','true');for(const [id,shape] of Object.entries(AlarmLighting.skyRegions)){const n=el('div','sky-window sky-'+id);n.style.clipPath=shape;sky.append(n)}scene.append(sky);
  const lights=el('div','hero-lights');lights.setAttribute('aria-hidden','true');
@@ -71,7 +71,7 @@ function refreshHero(){
  if(stage){const scene=stage.querySelector('.hero-scene'), art=scene.querySelector('img');
  for(const [cls,value] of [['.house-nameplate',d.nameplate],['.house-licenseplate',d.licenseplate]]){const p=scene.querySelector(cls);if(p&&p.title!==(value||'')){p.title=value||'';p.firstElementChild.textContent=p.title;fitNameplate()}}
  const period=live?d.lighting?.period:null;
- if(period==='day'||period==='night'){const src='web/house-'+period+'.webp';if(art.getAttribute('src')!==src)art.src=src;scene.dataset.period=period}
+ if(period==='day'||period==='night'){const src='web/house-'+period+'.webp?v=1.4.1';if(art.getAttribute('src')!==src)art.src=src;scene.dataset.period=period}
  scene.dataset.sky=AlarmLighting.skyStyle(live&&d.connected?d.weather?.condition:null);
  scene.querySelectorAll('.room-light').forEach(n=>{const on=live&&d.connected&&d.lighting?.rooms?.[n.dataset.room]==='on';n.classList.toggle('lit',on)});
  const note=stage.querySelector('.illustration-note');const unknown=Object.values(d.lighting?.rooms||{}).filter(x=>x==='unknown').length;
