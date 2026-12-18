@@ -1,5 +1,5 @@
 name: Alarmcentrale
-version: "1.1.0"
+version: "1.2.0"
 slug: alarmcentrale
 description: Eigen lokale alarmregeling met 3D-woningoverzicht, zones en historie.
 arch:
@@ -16,6 +16,8 @@ panel_admin: true
 homeassistant_api: true
 options:
   actief: false
+  buitentemperatuur_entiteit: ""
+  weer_entiteit: ""
   vertrekvertraging: 30
   binnenkomstvertraging: 30
   sireneduur: 120
@@ -37,6 +39,8 @@ options:
   notificaties: []
 schema:
   actief: bool
+  buitentemperatuur_entiteit: "str?"
+  weer_entiteit: "str?"
   vertrekvertraging: int(0,180)
   binnenkomstvertraging: int(0,180)
   sireneduur: int(1,600)
@@ -47,6 +51,9 @@ schema:
     - naam: str
       id: str
       verhouding: float(0.3,2)
+      model_schaal: "float(0.1,2)?"
+      model_x: "float(-100,100)?"
+      model_y: "float(-100,100)?"
   kamers:
     - naam: str
       verdieping: str
@@ -54,6 +61,7 @@ schema:
       positie_y: "float(0,100)?"
       breedte: float(1,100)
       hoogte: float(1,100)
+      open_ruimte: "str?"
   sensoren:
     - naam: str
       entity: str

@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 from aiohttp import web, ClientSession, ClientTimeout, WSMsgType
 from alarm import Alarm, ARMED
+from weather_display import pick as pick_weather, display as weather_display
 logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
 DATA=Path(os.environ.get("ALARM_DATA","/data"))
 WEB=Path(__file__).parent/"web"
@@ -25,6 +26,13 @@ fault=""
 disconnected_at=time.time()
 output_attempt={}
 notification_sent=None
+weather_states={}
+forecast_cache={}
+weather_timezone="Europe/Amsterdam"
+def keep_display_state(entity,value):
+    if entity.startswith("weather.") or entity==config.get("buitentemperatuur_entiteit"):
+        if value: weather_states[entity]=value
+        else: weather_states.pop(entity,None)
 def persist():
     global last_saved
     encoded=json.dumps(alarm.snapshot(),ensure_ascii=False)
@@ -57,6 +65,8 @@ async def ha_stream(session):
                     if m.get("id")==2:
                         if not m.get("success"): raise ConnectionError("Status niet beschikbaar")
                         alarm.states={s["entity_id"]:s["state"] for s in m["result"]}
+                        weather_states.clear()
+                        for state in m["result"]: keep_display_state(state["entity_id"],state)
                         break
                     if m.get("type")=="event": queued.append(m)
                 def change(m):
@@ -65,6 +75,7 @@ async def ha_stream(session):
                     entity=d.get("entity_id")
                     if entity:
                         new=d.get("new_state") or {}
+                        keep_display_state(entity,new)
                         if entity in watched:
                             alarm.update(entity,new.get("state","unknown"))
                         else: return
@@ -126,6 +137,34 @@ async def background(session):
             fault="Interne regeling- of opslagfout"
             logging.exception("Fout in alarmregeling")
         await asyncio.sleep(0.5)
+async def weather_worker(session):
+    global forecast_cache,weather_timezone
+    due=0
+    headers={"Authorization":"Bearer "+TOKEN}
+    while True:
+        try:
+            if alarm.connected:
+                wid=pick_weather(weather_states,config.get("weer_entiteit",""))
+                now=time.monotonic()
+                if now>=due or forecast_cache.get("entity")!=wid:
+                    due=now+600
+                    if wid:
+                        forecast_cache={"entity":wid,"items":[],"fetched":0}
+                        try:
+                            async with session.get(BASE+"/config",headers=headers) as response:
+                                if response.status==200: weather_timezone=(await response.json()).get("time_zone") or "Europe/Amsterdam"
+                        except Exception: pass
+                        async with session.post(BASE+"/services/weather/get_forecasts?return_response",headers=headers,json={"entity_id":wid,"type":"daily"}) as response:
+                            if response.status==200:
+                                payload=await response.json()
+                                items=payload.get("service_response",{}).get(wid,{}).get("forecast",[])
+                                if isinstance(items,list):
+                                    forecast_cache={"entity":wid,"items":items,"fetched":now}
+                                    due=now+1800
+                    else: forecast_cache={"entity":None,"items":[],"fetched":0}
+        except asyncio.CancelledError: raise
+        except Exception as exc: logging.debug("Weerdata niet beschikbaar (%s)",type(exc).__name__)
+        await asyncio.sleep(10)
 @web.middleware
 async def ingress(request,handler):
     if request.remote!="172.30.32.2": raise web.HTTPForbidden()
@@ -136,10 +175,11 @@ async def ingress(request,handler):
     return response
 async def status(request):
     return web.json_response({
-        "version":"1.1.0","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
+        "version":"1.2.0","mode":alarm.mode,"target":alarm.target,"reason":alarm.reason,
         "remaining":max(0,int(alarm.deadline-time.time()+0.99)), "connected":alarm.connected,
         "active":config["actief"],"errors":alarm.errors,"fault":fault,"users":len(alarm.users),
         "floors":config["verdiepingen"],"rooms":config["kamers"],
+        "weather":weather_display(weather_states if alarm.connected else {},config,forecast_cache if time.monotonic()-forecast_cache.get("fetched",0)<21600 else {},weather_timezone),
         "sensors":[{**s,"state":alarm.status(s),"monitored":s in alarm.monitored() and alarm.mode in ARMED} for s in config["sensoren"]],
         "history":alarm.events[-100:][::-1],"csrf":csrf
     })
@@ -164,7 +204,7 @@ async def start(app):
     if not TOKEN: logging.error("Geen SUPERVISOR_TOKEN beschikbaar")
     session=ClientSession(timeout=ClientTimeout(total=6))
     app["session"]=session
-    app["tasks"]=[asyncio.create_task(ha_stream(session)),asyncio.create_task(background(session))]
+    app["tasks"]=[asyncio.create_task(ha_stream(session)),asyncio.create_task(background(session)),asyncio.create_task(weather_worker(session))]
 async def stop(app):
     for task in app["tasks"]: task.cancel()
     await asyncio.gather(*app["tasks"],return_exceptions=True)

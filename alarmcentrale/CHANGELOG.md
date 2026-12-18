@@ -1,3 +1,8 @@
+## 1.2.0
+- Bovenbalk in stijl van Energiecentrale, met lokale actuele temperatuur, weersverwachting en klok.
+- Gestapelde woonlagen met instelbare schaal en uitlijning, zonder kamernamen in het model.
+- Aangrenzende kamers met dezelfde open_ruimte krijgen geen scheidingswand.
+
 ## 1.1.0
 - Nieuwe 3D-woningweergave op basis van de lokale configuratie: vloertexturen, cutaway-wanden, illustratieve meubels, gerenderde technische achtergrond en klok.
 - Statische Canvas-modellen; sensoren en bediening blijven live zonder het model telkens opnieuw te tekenen.

@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alarmcentrale</title><link rel="stylesheet" href="web/style.css"><script defer src="web/floorplan.js"></script><script defer src="web/app.js"></script></head>
 <body><main>
-<header><div class="brand"><div class="shield">⌂</div><div><h1>ALARMCENTRALE</h1><p id="connection">Verbinding opbouwen…</p></div></div><div class="state" id="state">Wachten op status</div><time id="clock" aria-label="Actuele tijd">--:--:--</time></header>
+<header class="common-header">
+<div class="brand"><div class="brand-logo"><img src="web/header-house.svg" alt=""></div><div class="brand-name"><h1>ALARMCENTRALE</h1><span id="connection" class="sr-only">Verbinding opbouwen…</span></div></div>
+<div class="state" id="state">Wachten op status</div>
+<div class="weather"><div class="outside"><span>Buiten nu</span><strong id="outside">— °C</strong></div><div class="weather-forecast"><div class="conditions"><span class="weather-icon" id="weather-icon">☁</span><small id="weather-caption">Geen data</small></div><div class="tomorrow"><span>Morgen max.</span><strong id="tomorrow-high">— °C</strong><small id="tomorrow-low"></small></div></div></div>
+<time id="clock" aria-label="Actuele tijd">--:--:--</time>
+</header>
 <div id="warning" role="status" hidden></div>
 <section id="overview" class="view"><div id="floors" class="floors has-stage"></div><div id="summary" class="summary"></div></section>
 <section id="control" class="view" hidden><div class="control"><h2>Alarmbediening</h2><p id="control-state"></p><form id="command"><label for="pin">Persoonlijke pincode</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6,12}" minlength="6" maxlength="12" required autocomplete="off"><div class="modes"><button name="mode" value="thuis">Thuis</button><button name="mode" value="nacht">Nacht</button><button name="mode" value="afwezig">Afwezig</button><button name="mode" value="uit">Uitschakelen</button></div></form><p id="feedback" role="status"></p></div></section>
 <section id="zones" class="view" hidden><h2>Sensoren en zones</h2><div id="zone-list"></div></section>
 <section id="history" class="view" hidden><h2>Gebeurtenissen</h2><div id="history-list"></div></section>
 <nav aria-label="Navigatie"><button data-page="overview" class="selected">Woning</button><button data-page="control">Alarmbediening</button><button data-page="zones">Zones</button><button data-page="history">Historie</button></nav>
-<footer>Alarmcentrale 1.1.0</footer>
+<footer>Alarmcentrale 1.2.0</footer>
 </main><dialog id="detail"><button id="close" aria-label="Sluiten">×</button><h2 id="detail-title"></h2><div id="detail-plan"></div></dialog></body></html>

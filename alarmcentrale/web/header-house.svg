@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 73 71"><defs>  <linearGradient id="headerHouse" x2="0" y2="1"><stop stop-color="#8cedff"/><stop offset="1" stop-color="#189ce3"/></linearGradient><filter id="pipeGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs><g transform="translate(25 8)" fill="url(#headerHouse)">
+  <path d="M-19 24L12 0L42 24V52Q42 55 38 55H-15Q-19 55-19 52Z" filter="url(#pipeGlow)" opacity=".65"/>
+  <path d="M-19 24L12 0L42 24V52Q42 55 38 55H-15Q-19 55-19 52Z"/>
+  <g stroke="#154d74" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 49V18M12 39L-1 29V25M12 45L25 33V28"/><circle cx="12" cy="17" r="2.7" fill="#154d74"/><circle cx="-1" cy="24" r="2.4" fill="#154d74"/><circle cx="25" cy="27" r="2.4" fill="#154d74"/></g>
+</g>
+</svg>

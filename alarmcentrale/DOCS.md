@@ -36,3 +36,6 @@ Historie en alarmstatus worden opgeslagen in de lokale add-ondata. Back-ups beva
 
 ## Woningweergave
 De 3D-weergave maakt meubels, ramen en deursparingen illustratief op basis van de kamernamen en rechthoeken. Het zijn geen bouwkundige details of werkelijk gemeten sensorlocaties; de positie van elke sensor komt uitsluitend uit de lokale configuratie. De modellen worden alleen bij gewijzigde indeling opnieuw opgebouwd.
+
+## Gestapelde woonlagen
+Plaats de verdiepingen in volgorde van beneden naar boven. Optionele model_schaal (relatief tot de grootste verdieping), model_x en model_y (positie in modelcoördinaten) bepalen hun onderlinge uitlijning. Een gelijke open_ruimte bij aangrenzende kamers verwijdert de gedeelde wand. Laat kamers die je niet wilt weergeven weg uit de configuratie. De namen van de kamers blijven in de configuratie, maar niet op het woningmodel. Optioneel: buitentemperatuur_entiteit en weer_entiteit; zonder weer-entiteit wordt een beschikbare weather-entiteit gekozen. De voorspelling wordt los van de alarmregeling opgehaald.

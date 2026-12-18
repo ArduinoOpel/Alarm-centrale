@@ -18,3 +18,12 @@ for(const verhouding of [.3,.63,1,2]){
 }
 render(canvas(),{verhouding:.9},[]);
 console.log('Floorplan geometry and render calls OK');
+const {renderStack}=require('../alarmcentrale/web/floorplan.js');
+const levels=[{id:'lower',verhouding:.7,model_schaal:1},{id:'upper',verhouding:.9,model_schaal:.5,model_x:0,model_y:45}];
+const rooms=[{naam:'Keuken',verdieping:'lower',positie_x:0,positie_y:0,breedte:50,hoogte:70},{naam:'Woonkamer',verdieping:'lower',positie_x:50,positie_y:0,breedte:50,hoogte:70},{naam:'Slaapkamer',verdieping:'upper',positie_x:0,positie_y:0,breedte:100,hoogte:100}];
+const c1=canvas(),c2=canvas();const l1=renderStack(c1,levels,rooms);
+rooms[0].open_ruimte='Open';rooms[1].open_ruimte='Open';const l2=renderStack(c2,levels,rooms);
+assert(l2[0].centerY>l2[1].centerY);
+assert(c2.stats.count<c1.stats.count,'Open rooms have fewer walls');
+assert(l2[0].project(0,0,0).y>l2[1].project(0,0,0).y);
+console.log('Stacked levels, shared projection and open room boundaries OK');

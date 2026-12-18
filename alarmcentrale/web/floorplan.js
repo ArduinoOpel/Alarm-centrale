@@ -24,8 +24,8 @@ function roomKind(name){
  if(/knieschot|kast/.test(n))return 'storage';
  return 'generic';
 }
-function render(canvas,floor,rooms){
- canvas.width=W;canvas.height=H;
+function render(canvas,floor,rooms,opts={}){
+ if(!opts.keepCanvas){canvas.width=W;canvas.height=H;}
  const ctx=canvas.getContext('2d');
  const ratio=Math.max(.3,Math.min(2,Number(floor.verhouding)||.9));
  const raw=(x,y,z=0)=>[.94*x*ratio-.36*y,.34*x*ratio+.72*y-z];
@@ -34,7 +34,7 @@ function render(canvas,floor,rooms){
  const loY=Math.min(...corn.map(p=>p[1])),hiY=Math.max(...corn.map(p=>p[1]));
  const scale=Math.min((W-94)/(hiX-loX),(H-96)/(hiY-loY));
  const ox=(W-(hiX-loX)*scale)/2-loX*scale,oy=(H-(hiY-loY)*scale)/2-loY*scale;
- const project=(x,y,z=0)=>{const a=raw(x,y,z);return [ox+a[0]*scale,oy+a[1]*scale]};
+ const project=opts.project||((x,y,z=0)=>{const a=raw(x,y,z);return [ox+a[0]*scale,oy+a[1]*scale]});
  function poly(p,fill,stroke,width=1){
   ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();
   if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke()}
@@ -132,6 +132,26 @@ function render(canvas,floor,rooms){
  ctx.restore();
  const sorted=[...rooms].sort((a,b)=>(a.positie_y+a.positie_x*ratio*.3)-(b.positie_y+b.positie_x*ratio*.3));
  for(const r of sorted)floorTexture(r,roomKind(r.naam));
+ function segments(r,side){
+  const x=r.positie_x,y=r.positie_y,w=r.breedte,h=r.hoogte,vertical=side==='left'||side==='right';
+  const low=vertical?y:x,high=low+(vertical?h:w);
+  const edge=side==='left'?x:side==='right'?x+w:side==='top'?y:y+h;
+  let pieces=[[low,high]];
+  if(!r.open_ruimte)return pieces;
+  for(const other of rooms){
+   if(other===r||other.open_ruimte!==r.open_ruimte)continue;
+   const ox=other.positie_x,oy=other.positie_y,ow=other.breedte,oh=other.hoogte;
+   const adjacent=side==='left'?ox+ow:side==='right'?ox:side==='top'?oy+oh:oy;
+   if(Math.abs(adjacent-edge)>.03)continue;
+   const a=vertical?oy:ox,b=a+(vertical?oh:ow),next=[];
+   for(const [l,u] of pieces){
+    if(b<=l||a>=u){next.push([l,u]);continue}
+    if(a>l)next.push([l,a]);if(b<u)next.push([b,u]);
+   }
+   pieces=next;
+  }
+  return pieces;
+ }
  const wallColor='#c7d0cf',wallH=5.1;
  // Low cutaway walls; the gaps and furnishing are illustrative, not security inputs.
  // Shared room edges are deduplicated and do not have a second wall.
@@ -142,27 +162,69 @@ function render(canvas,floor,rooms){
   furniture(r,k);
   if(k==='outside')continue;
   const t=.65;
-  // Window bands on the far side of exterior-looking rooms.
-  const windowed=['bed','office','living','dining','garage'].includes(k)&&w>15;
-  if(windowed){
-   wall(x,y,w*.18,t);wall(x+w*.82,y,w*.18,t);
-   wall(x+w*.18,y,w*.64,t,1.5);
-   add(x+w*.18,y+.08,w*.64,t*.66,1.5,2.4,'#7baec5','#a4d6e5');
-   add(x+w*.18,y,w*.64,t,3.9,.45,wallColor);
-   add(x+w*.49,y,.42,t,1.5,2.4,'#d4dfdc');
-  }else wall(x,y,w,t);
-  wall(x,y,t,h);
-  wall(x+w-t,y,t,h,wallH*.76);
-  // A cut door gap in the foreground wall, to keep the interior legible.
-  const gap=Math.min(8,w*.32);
-  wall(x,y+h-t,Math.max(0,w-gap-2),t,wallH*.52);
-  wall(x+w-2,y+h-t,2,t,wallH*.52);
-  if(gap>3) add(x+w-gap-2,y+h-t, gap,t,.06,.15,'#b99063');
+  // Keep the outside boundary, omit only shared edges of the same open room.
+  const top=segments(r,'top'),left=segments(r,'left'),right=segments(r,'right'),bottom=segments(r,'bottom');
+  const windowed=['bed','office','living','dining','garage'].includes(k);
+  for(const [l,u] of top){
+   const len=u-l;
+   if(windowed&&len>15){
+    wall(l,y,len*.18,t);wall(l+len*.82,y,len*.18,t);
+    wall(l+len*.18,y,len*.64,t,1.5);
+    add(l+len*.18,y+.08,len*.64,t*.66,1.5,2.4,'#7baec5','#a4d6e5');
+    add(l+len*.18,y,len*.64,t,3.9,.45,wallColor);
+    add(l+len*.49,y,.42,t,1.5,2.4,'#d4dfdc');
+   }else wall(l,y,len,t);
+  }
+  for(const [l,u] of left)wall(x,l,t,u-l);
+  for(const [l,u] of right)wall(x+w-t,l,t,u-l,wallH*.76);
+  for(const [l,u] of bottom){
+   const len=u-l,gap=Math.min(8,len*.32);
+   if(r.open_ruimte){wall(l,y+h-t,len,t,wallH*.52);continue}
+   wall(l,y+h-t,Math.max(0,len-gap-2),t,wallH*.52);
+   if(len>=2)wall(u-2,y+h-t,2,t,wallH*.52);
+   if(gap>3) add(u-gap-2,y+h-t,gap,t,.06,.15,'#b99063');
+  }
  }
  objects.sort((a,b)=>a.d-b.d);for(const o of objects)o.run();
- return {project:(x,y,z=0)=>{const p=project(x,y,z);return {x:p[0]/W*100,y:p[1]/H*100}}};
+ return {project:(x,y,z=0)=>{const p=project(x,y,z);return {x:p[0]/canvas.width*100,y:p[1]/canvas.height*100}}};
 }
-const api={render,roomKind,W,H};
+function renderStack(canvas,floors,rooms){
+ canvas.width=1200;canvas.height=1000;
+ const WW=canvas.width,HH=canvas.height;
+ const layers=[];
+ const baseRatio=Number(floors[0]?.verhouding)||.9;
+ let lastTop=Infinity;
+ for(let i=0;i<floors.length;i++){
+  const floor=floors[i],ratio=Number(floor.verhouding)||.9;
+  const scale=Number(floor.model_schaal)|| (i===0?1:.75);
+  const offX=Number(floor.model_x??(i===0?0:Math.max(0,(100*baseRatio-100*ratio*scale)/2)));
+  const offY=Number(floor.model_y??(i===0?0:12));
+  const rs=rooms.filter(r=>r.verdieping===floor.id);
+  const b=rs.length?{x0:Math.min(...rs.map(r=>r.positie_x)),y0:Math.min(...rs.map(r=>r.positie_y)),x1:Math.max(...rs.map(r=>r.positie_x+r.breedte)),y1:Math.max(...rs.map(r=>r.positie_y+r.hoogte))}:{x0:0,y0:0,x1:100,y1:100};
+  const raw=(x,y,z=0)=>{
+   const X=offX+x*ratio*scale,Y=offY+y*scale;
+   return [.97*X-.30*Y,.22*X+.40*Y-z*scale];
+  };
+  const corners=[raw(b.x0,b.y0,7),raw(b.x1,b.y0,7),raw(b.x0,b.y1,-4),raw(b.x1,b.y1,-4)];
+  const xs=corners.map(v=>v[0]),ys=corners.map(v=>v[1]);
+  const minY=Math.min(...ys),maxY=Math.max(...ys);
+  // Lowest layer is fixed; each next layer is lifted clear of the previous model.
+  const shift=i===0?0:lastTop-maxY-5.0;
+  lastTop=minY+shift;
+  layers.push({floor,rs,raw,shift,minX:Math.min(...xs),maxX:Math.max(...xs),minY:minY+shift,maxY:maxY+shift});
+ }
+ if(!layers.length)return [];
+ const lx=Math.min(...layers.map(l=>l.minX)),hx=Math.max(...layers.map(l=>l.maxX));
+ const ly=Math.min(...layers.map(l=>l.minY)),hy=Math.max(...layers.map(l=>l.maxY));
+ const scale=Math.min((WW-120)/(hx-lx),(HH-50)/(hy-ly));
+ const dx=(WW-(hx-lx)*scale)/2-lx*scale,dy=(HH-(hy-ly)*scale)/2-ly*scale;
+ return layers.map(l=>{
+  const project=(x,y,z=0)=>{const p=l.raw(x,y,z);return [dx+p[0]*scale,dy+(p[1]+l.shift)*scale]};
+  const model=render(canvas,l.floor,l.rs,{project,keepCanvas:true});
+  return {id:l.floor.id,project:model.project,centerY:(dy+(l.minY+l.maxY)*.5*scale)/HH*100,rightX:(dx+l.maxX*scale)/WW*100};
+ });
+}
+const api={render,renderStack,roomKind,W,H};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.AlarmFloorplan=api;
 })(typeof window!=='undefined'?window:globalThis);

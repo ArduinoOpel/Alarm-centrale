@@ -5,49 +5,35 @@ const modeNames={uit:'Uitgeschakeld',thuis:'Thuis beveiligd',nacht:'Nachtstand',
 const labels={normaal:'Normaal',offline:'Offline',detectie:'Detectie'};
 const colors={normaal:'normal',offline:'offline',detectie:'warn'};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function marker(s,pos){
+ const n=el('span','sensor sensor-'+s.type+' '+colors[s.state],({contact:'D',beweging:'B',sabotage:'S',overig:'•'})[s.type]);n.style.left=pos.x+'%';n.style.top=pos.y+'%';n.dataset.entity=s.entity;n.title=s.naam+' · '+labels[s.state];n.setAttribute('aria-label',n.title);return n;
+}
 function plan(f){
  const p=el('div','plan');
  const rooms=data.rooms.filter(r=>r.verdieping===f.id);
  const canvas=document.createElement('canvas');canvas.className='model-canvas';
  canvas.setAttribute('aria-hidden','true');p.append(canvas);
  const model=AlarmFloorplan.render(canvas,f,rooms);
- for(const r of rooms){
-  const pos=model.project(r.positie_x+r.breedte/2,r.positie_y+r.hoogte/2,4.2);
-  const n=el('span','room-label'+(r.breedte<16||r.hoogte<10?' small':''),r.naam);n.style.left=pos.x+'%';n.style.top=pos.y+'%';n.dataset.anchorX=pos.x;n.dataset.anchorY=pos.y;p.append(n);
- }
  if(!rooms.length)p.append(el('div','empty-plan','Voeg kamers toe via de add-onconfiguratie'));
- for(const s of data.sensors.filter(s=>s.verdieping===f.id)){
-   const pos=model.project(s.positie_x,s.positie_y,5);
-   const n=el('span','sensor sensor-'+s.type+' '+colors[s.state],({contact:'D',beweging:'B',sabotage:'S',overig:'•'})[s.type]);n.style.left=pos.x+'%';n.style.top=pos.y+'%';n.dataset.entity=s.entity;n.title=s.naam+' · '+labels[s.state];n.setAttribute('aria-label',n.title);p.append(n)
- }
+ for(const s of data.sensors.filter(s=>s.verdieping===f.id))p.append(marker(s,model.project(s.positie_x,s.positie_y,5)));
  return p;
 }
-function arrangeLabels(p){
- if(!p.clientWidth||!p.clientHeight)return;
- const placed=[],bounds=p.getBoundingClientRect();
- const labels=[...p.querySelectorAll('.room-label')];
- for(const n of labels){
-  const x=Number(n.dataset.anchorX),y=Number(n.dataset.anchorY);
-  const attempts=[[0,0],[0,-14],[0,14],[-16,0],[16,0],[0,-27],[0,27],[-23,-15],[23,15],[-23,15],[23,-15]];
-  for(const [dx,dy] of attempts){
-   n.style.left='calc('+x+'% + '+dx+'px)';n.style.top='calc('+y+'% + '+dy+'px)';
-   const b=n.getBoundingClientRect();
-   const inside=b.left>=bounds.left&&b.right<=bounds.right&&b.top>=bounds.top&&b.bottom<=bounds.bottom;
-   if(inside&&!placed.some(a=>b.left<a.right+3&&b.right>a.left-3&&b.top<a.bottom+3&&b.bottom>a.top-3)){placed.push(b);break}
-  }
- }
+function openFloor(f){
+ selectedFloor=f.id;$('detail-title').textContent=f.naam;$('detail-plan').replaceChildren(plan(f));$('detail').showModal();refreshSensors();
 }
-function arrangeAll(){document.querySelectorAll('.plan').forEach(arrangeLabels)}
-window.addEventListener('resize',()=>requestAnimationFrame(arrangeAll));
 function drawFloors(){
- const frag=document.createDocumentFragment();
- for(const f of data.floors){
-  const card=el('button','floor');card.type='button';card.setAttribute('aria-label','Open '+f.naam);const figure=el('div','floor-figure');figure.append(plan(f));card.append(el('h2','',f.naam),figure);
-  const foot=el('div','floor-foot');foot.append(el('span','','Sensoren'),el('strong','',String(data.sensors.filter(s=>s.verdieping===f.id).length)));card.append(foot);
-  card.onclick=()=>{selectedFloor=f.id;$('detail-title').textContent=f.naam;$('detail-plan').replaceChildren(plan(f));$('detail').showModal();requestAnimationFrame(arrangeAll)};
-  frag.append(card);
+ const modelWrap=el('div','stack-model');
+ const canvas=document.createElement('canvas');canvas.className='stack-canvas';canvas.setAttribute('aria-label','3D-woning met gestapelde verdiepingen');modelWrap.append(canvas);
+ const floors=data.floors,models=AlarmFloorplan.renderStack(canvas,floors,data.rooms);
+ const side=el('div','floor-links');
+ for(const m of models){
+  const f=floors.find(v=>v.id===m.id);
+  const control=el('button','floor-link',f.naam);control.type='button';control.style.setProperty('--floor-y',m.centerY+'%');control.onclick=()=>openFloor(f);side.append(control);
+  for(const s of data.sensors.filter(s=>s.verdieping===m.id))modelWrap.append(marker(s,m.project(s.positie_x,s.positie_y,5)));
  }
- $('floors').replaceChildren(frag);requestAnimationFrame(arrangeAll);
+ const stage=el('div','stack-stage');stage.append(modelWrap,side);
+ if(!data.rooms.length)stage.append(el('div','empty-plan','Voeg kamers toe via de add-onconfiguratie'));
+ $('floors').replaceChildren(stage);
 }
 function refreshSensors(){
  const byId=new Map(data.sensors.map(s=>[s.entity,s]));
@@ -56,6 +42,7 @@ function refreshSensors(){
 function render(){
  if(!live||!data)return;
  const d=data, state=modeNames[d.mode]||'Onbekend';
+ renderWeather(d.weather);
  $('connection').textContent=d.connected?'Home Assistant verbonden':'Home Assistant niet bereikbaar';
  $('state').textContent=state+(d.remaining?' · '+d.remaining+' s':'');
  $('state').className='state '+(d.mode==='alarm'?'bad':!d.connected||['vertrek','binnenkomst'].includes(d.mode)?'warn':d.mode==='uit'?'offline':'normal');
@@ -71,10 +58,20 @@ function render(){
  if(!$('zones').hidden)$('zone-list').replaceChildren(...(d.sensors.length?d.sensors.map(s=>{const e=el('div','zone'),left=el('div','');left.append(el('strong','',s.naam),el('p','',s.entity+' · '+(s.monitored?'Bewaakt':'Niet bewaakt')));e.append(left,el('strong',colors[s.state],labels[s.state]));return e}):[el('p','','Nog geen sensoren ingesteld.')]));
  if(!$('history').hidden)$('history-list').replaceChildren(...(d.history.length?d.history.map(h=>{const e=el('div','history');e.append(el('span','',h.message),el('time','',new Date(h.time*1000).toLocaleString('nl-NL')));return e}):[el('p','','Nog geen gebeurtenissen.')]));
 }
-async function poll(){try{const r=await fetch('api/status',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();live=true;render()}catch(e){live=false;$('connection').textContent='Alarmcentrale niet bereikbaar';$('state').textContent='Status onbekend';$('control-state').textContent='Status onbekend';$('state').className='state warn';$('warning').hidden=false;$('warning').textContent='De status is niet actueel.';document.querySelectorAll('#command button').forEach(b=>b.disabled=true);document.querySelectorAll('.sensor').forEach(n=>{n.classList.remove('normal','warn','bad');n.classList.add('offline')});$('summary').replaceChildren(el('div','','Geen actuele gegevens'));summaryKey='';}finally{setTimeout(poll,1500)}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.page);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));if(data)render();requestAnimationFrame(arrangeAll)});
+async function poll(){try{const r=await fetch('api/status',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();live=true;render()}catch(e){live=false;$('connection').textContent='Alarmcentrale niet bereikbaar';renderWeather(null);$('state').textContent='Status onbekend';$('control-state').textContent='Status onbekend';$('state').className='state warn';$('warning').hidden=false;$('warning').textContent='De status is niet actueel.';document.querySelectorAll('#command button').forEach(b=>b.disabled=true);document.querySelectorAll('.sensor').forEach(n=>{n.classList.remove('normal','warn','bad');n.classList.add('offline')});$('summary').replaceChildren(el('div','','Geen actuele gegevens'));summaryKey='';}finally{setTimeout(poll,1500)}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.page);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));if(data)render();});
 $('close').onclick=()=>$('detail').close();
 $('command').onsubmit=async e=>{e.preventDefault();if(!data||!live||busy||!e.submitter)return;const pin=$('pin').value;$('pin').value='';busy=true;render();try{const r=await fetch('api/command',{method:'POST',headers:{'Content-Type':'application/json','X-Alarm-Token':data.csrf},body:JSON.stringify({mode:e.submitter.value,pin})});const d=await r.json();$('feedback').textContent=d.error||'Opdracht ontvangen; wacht op de actuele status.'}catch(e){$('feedback').textContent='Opdracht niet bevestigd.'}finally{busy=false;render()}};
-function clock(){ $('clock').textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) }
+function renderWeather(weather){
+ const w=weather||{};
+ const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' °C':'— °C';
+ $('outside').textContent=fmt(w.outside);
+ $('tomorrow-high').textContent=fmt(w.high);
+ $('tomorrow-low').textContent=typeof w.low==='number'?'Min. '+fmt(w.low):'';
+ $('weather-icon').className='weather-icon condition-'+(w.condition||'unknown');
+ $('weather-icon').textContent=({sunny:'☀','clear-night':'☾',partlycloudy:'⛅',cloudy:'☁',rainy:'🌧',pouring:'🌧',snowy:'❄',fog:'☁',lightning:'ϟ','lightning-rainy':'ϟ',windy:'≋'})[w.condition]||'☁';
+ $('weather-caption').textContent=w.condition?'Actueel':'Geen data';
+}
+function clock(){ $('clock').textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:data?.weather?.timezone||'Europe/Amsterdam'}) }
 clock();setInterval(clock,1000);
 poll();
