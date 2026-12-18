@@ -5,9 +5,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"alarmcentrale"))
 from alarm import Alarm
 def config():
     return dict(actief=True,vertrekvertraging=10,binnenkomstvertraging=8,sireneduur=20,gebruikers=[dict(naam="Test",pin="918527")],verdiepingen=[dict(id="bg",naam="Begane grond")],kamers=[],sensoren=[
-        dict(naam="Deur",entity="binary_sensor.deur",verdieping="bg",x=5,y=5,type="contact",alarmstatus="on",thuis=True,nacht=True,afwezig=True,vertraagd=True),
-        dict(naam="PIR",entity="binary_sensor.pir",verdieping="bg",x=20,y=20,type="beweging",alarmstatus="on",thuis=False,nacht=False,afwezig=True,vertraagd=False),
-        dict(naam="Sabotage",entity="binary_sensor.tamper",verdieping="bg",x=30,y=20,type="sabotage",alarmstatus="on",thuis=False,nacht=False,afwezig=False,vertraagd=False)
+        dict(naam="Deur",entity="binary_sensor.deur",verdieping="bg",positie_x=5,positie_y=5,type="contact",alarmstatus="on",thuis=True,nacht=True,afwezig=True,vertraagd=True),
+        dict(naam="PIR",entity="binary_sensor.pir",verdieping="bg",positie_x=20,positie_y=20,type="beweging",alarmstatus="on",thuis=False,nacht=False,afwezig=True,vertraagd=False),
+        dict(naam="Sabotage",entity="binary_sensor.tamper",verdieping="bg",positie_x=30,positie_y=20,type="sabotage",alarmstatus="on",thuis=False,nacht=False,afwezig=False,vertraagd=False)
     ],sirenes=["siren.test"],flitslichten=["light.test"],notificaties=[])
 class TestAlarm(unittest.TestCase):
     def setUp(self):
@@ -21,6 +21,11 @@ class TestAlarm(unittest.TestCase):
         self.assertEqual(self.a.mode,"vertrek")
         self.now+=10;self.a.tick()
         self.assertEqual(self.a.mode,mode)
+    def test_room_position(self):
+        self.cfg["kamers"]=[dict(naam="Testkamer",verdieping="bg",positie_x=10,positie_y=20,breedte=40,hoogte=50)]
+        self.assertEqual(Alarm(self.cfg).errors,[])
+        self.cfg["kamers"][0]["positie_y"]=75
+        self.assertIn("Ongeldige kamerindeling.",Alarm(self.cfg).errors)
     def test_inactive(self):
         self.cfg["actief"]=False
         self.assertIsNotNone(self.a.command("afwezig","918527"))

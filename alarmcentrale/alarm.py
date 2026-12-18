@@ -36,7 +36,7 @@ class Alarm:
         ids = [f["id"] for f in cfg["verdiepingen"]]
         if len(set(ids)) != len(ids): self.errors.append("Dubbele verdieping-ID.")
         for r in cfg["kamers"]:
-            if r["verdieping"] not in ids or r["x"]+r["breedte"]>100 or r["y"]+r["hoogte"]>100:
+            if r["verdieping"] not in ids or r["positie_x"]+r["breedte"]>100 or r["positie_y"]+r["hoogte"]>100:
                 self.errors.append("Ongeldige kamerindeling.")
         seen = set()
         for s in cfg["sensoren"]:

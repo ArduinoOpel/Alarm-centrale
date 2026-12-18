@@ -9,11 +9,11 @@ function plan(f){
  const p=el('div','plan');p.style.aspectRatio=String(f.verhouding);
  const rooms=data.rooms.filter(r=>r.verdieping===f.id);
  for(const r of rooms){
-  const n=el('div','room');n.style.left=r.x+'%';n.style.top=r.y+'%';n.style.width=r.breedte+'%';n.style.height=r.hoogte+'%';n.append(el('span','',r.naam));p.append(n);
+  const n=el('div','room');n.style.left=r.positie_x+'%';n.style.top=r.positie_y+'%';n.style.width=r.breedte+'%';n.style.height=r.hoogte+'%';n.append(el('span','',r.naam));p.append(n);
  }
  if(!rooms.length){const n=el('div','room','Voeg kamers toe via de add-onconfiguratie');n.style.cssText='left:8%;top:8%;width:84%;height:84%';p.append(n)}
  for(const s of data.sensors.filter(s=>s.verdieping===f.id)){
-   const n=el('span','sensor '+colors[s.state],({contact:'D',beweging:'B',sabotage:'S',overig:'•'})[s.type]);n.style.left=s.x+'%';n.style.top=s.y+'%';n.dataset.entity=s.entity;n.title=s.naam+' · '+labels[s.state];n.setAttribute('aria-label',n.title);p.append(n)
+   const n=el('span','sensor '+colors[s.state],({contact:'D',beweging:'B',sabotage:'S',overig:'•'})[s.type]);n.style.left=s.positie_x+'%';n.style.top=s.positie_y+'%';n.dataset.entity=s.entity;n.title=s.naam+' · '+labels[s.state];n.setAttribute('aria-label',n.title);p.append(n)
  }
  return p;
 }
